@@ -145,7 +145,9 @@ docker compose --env-file .env -f docker-compose.oracle.yml run --rm --no-deps m
 
 ### 發布與監控
 
-發布 workflow 在推送前掃描候選映像，High／Critical 使工作失敗；保留 SBOM 與最大層級來源證明。部署 workflow 要求 `sha-<40 字元 commit>`，checkout 必須乾淨且與映像一致；拒絕覆寫非 Git 目錄。Compose 設定透過容器內 `check-deployment-config.mjs` 驗證密碼、HTTPS、明確代理 IP、資料庫隔離及容器限制，不印出解析後的憑證。
+發布 workflow 在推送前掃描候選映像，High／Critical 使工作失敗；保留 SBOM 與最大層級來源證明。部署 workflow 的 `image_tag` 留空時，自動選取同 repository、所選分支最新成功發布工作的 `sha-<40 字元 commit>`；手動指定也必須對應同分支成功發布工作。選定 tag 與來源工作連結顯示於摘要，找不到版本時在 SSH 前停止。查詢使用 `actions: read`，不需新增 secret。成功工作的查詢上限為最近 1,000 筆；找不到更早版本時需重新發布。
+
+VM checkout 必須乾淨，選定 commit 必須仍在分支歷史中，並以 detached HEAD 切到與映像相同的 commit；因此分支前進但新版本尚未成功發布時，仍可部署上一個成功版本。同時只執行一個正式部署，拒絕覆寫非 Git 目錄。Compose 設定透過容器內 `check-deployment-config.mjs` 驗證密碼、HTTPS、明確代理 IP、資料庫隔離及容器限制，不印出解析後的憑證。
 
 更新前保存舊映像完整引用、備份與環境設定，在維護窗口通知玩家房間會失效。啟動採 `--wait --wait-timeout 90`，另檢查 `/health` 與 `/ready`；失敗時停止流量切換，使用保存的上一版映像與相符 checkout 回復，保留資料 volume。不要用 `down --volumes` 或清除舊映像來回滾正式服務。本次尚未執行 GitHub workflow 或遠端部署。
 

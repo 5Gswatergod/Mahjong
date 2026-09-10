@@ -4,22 +4,49 @@ on:
   workflow_dispatch:
     inputs:
       image_tag:
-        description: "Immutable image tag: sha-<40-character-commit>"
-        required: true
+        description: "Optional sha-<40-character-commit>; blank selects the latest successful build on this branch"
+        required: false
       app_dir:
         description: "Absolute app directory on the Oracle VM"
         required: true
         default: /home/ubuntu/Mahjong
 
 permissions:
+  actions: read
   contents: read
   packages: read
+
+concurrency:
+  group: oracle-production-deployment
+  cancel-in-progress: false
 
 jobs:
   deploy:
     runs-on: ubuntu-latest
     environment: production
     steps:
+      - name: Checkout deployment tools
+        uses: actions/checkout@v6
+
+      - name: Resolve published image
+        id: release
+        uses: actions/github-script@v8
+        with:
+          script: |
+            if (!context.ref.startsWith('refs/heads/')) throw new Error('Select a branch to deploy.');
+            const { resolveDeploymentImage } = await import(process.env.GITHUB_WORKSPACE + '/scripts/resolve-deployment-image.mjs');
+            const release = await resolveDeploymentImage({
+              github, ...context.repo,
+              branch: context.ref.slice('refs/heads/'.length),
+              requestedTag: context.payload.inputs?.image_tag ?? ''
+            });
+            core.setOutput('tag', release.tag);
+            core.setOutput('commit', release.commit);
+            await core.summary.addHeading('Selected deployment image')
+              .addCodeBlock(release.tag)
+              .addLink('Successful publish run', release.runUrl)
+              .write();
+
       - name: Prepare image name
         id: image
         run: |
@@ -41,7 +68,8 @@ jobs:
           DEPLOY_HOST: ${{ secrets.ORACLE_DEPLOY_HOST }}
           DEPLOY_USER: ${{ secrets.ORACLE_DEPLOY_USER }}
           APP_DIR: ${{ inputs.app_dir }}
-          IMAGE_REF: ${{ steps.image.outputs.name }}:${{ inputs.image_tag }}
+          IMAGE_REF: ${{ steps.image.outputs.name }}:${{ steps.release.outputs.tag }}
+          EXPECTED_COMMIT: ${{ steps.release.outputs.commit }}
           REPOSITORY: ${{ github.repository }}
           TARGET_REF: ${{ github.ref_name }}
         run: |
@@ -68,7 +96,7 @@ jobs:
 
           echo "Deploying to ${DEPLOY_USER}@${DEPLOY_HOST}"
 
-          printf -v remote_command 'env APP_DIR=%q IMAGE_REF=%q REPOSITORY=%q TARGET_REF=%q bash -se' "$APP_DIR" "$IMAGE_REF" "$REPOSITORY" "$TARGET_REF"
+          printf -v remote_command 'env APP_DIR=%q IMAGE_REF=%q EXPECTED_COMMIT=%q REPOSITORY=%q TARGET_REF=%q bash -se' "$APP_DIR" "$IMAGE_REF" "$EXPECTED_COMMIT" "$REPOSITORY" "$TARGET_REF"
           ssh "${ssh_args[@]}" "$remote" "$remote_command" <<'REMOTE'
           set -euo pipefail
 
@@ -96,12 +124,11 @@ jobs:
             exit 1
           fi
           git fetch origin "$TARGET_REF"
-          if git show-ref --verify --quiet "refs/heads/$TARGET_REF"; then
-            git checkout "$TARGET_REF"
-          else
-            git checkout -b "$TARGET_REF" FETCH_HEAD
+          if ! git merge-base --is-ancestor "$EXPECTED_COMMIT" FETCH_HEAD; then
+            echo "Published commit is no longer in the selected branch history."
+            exit 1
           fi
-          git pull --ff-only origin "$TARGET_REF"
+          git checkout --detach "$EXPECTED_COMMIT"
           if [ -n "$(git status --porcelain --untracked-files=no)" ]; then
             echo "Checkout has local tracked changes; resolve them before deploying."
             exit 1

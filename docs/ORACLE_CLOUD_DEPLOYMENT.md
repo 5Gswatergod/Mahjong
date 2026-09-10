@@ -51,7 +51,7 @@ codex-oracle-ghcr-deploy
 main
 ```
 
-部署 workflow 要求 `sha-<40 字元 commit>`，且 checkout 必須與該映像同版。發布前執行 High／Critical 掃描並保留 SBOM／來源證明。
+部署 workflow 的 `image_tag` 留空時，自動取得所選分支最新成功的 `Publish Docker Image` 工作所發布的 `sha-<40 字元 commit>`，並 checkout 該 commit。也可手動指定同分支已成功發布的完整 SHA tag。發布前執行 High／Critical 掃描並保留 SBOM／來源證明。
 
 如果 GHCR package 是 Private，VM pull image 前需要 `docker login ghcr.io`。最簡單是到 GitHub package settings 把 container package 改成 Public。
 
@@ -225,24 +225,27 @@ ssh-keygen -lf deploy_known_hosts -E sha256
 1. Push 或 merge 到 GitHub。
 2. 等 `Publish Docker Image` 完成。
 3. 到 `Actions > Deploy Oracle VM > Run workflow`。
-4. `image_tag` 填 `sha-<40 字元 commit>`；不接受 `latest`。
+4. 選擇要部署的分支，`image_tag` 留空即可自動選擇該分支最新成功發布的映像；若需指定舊版，填同分支已成功發布的 `sha-<40 字元 commit>`。不接受 `latest` 或 Docker 的 `sha256:` digest。
 5. 第一次 workflow 若建立了 `.env` 後停止，SSH 到 VM 編輯 `/home/ubuntu/Mahjong/.env`，再重跑 workflow。
+
+工作摘要會顯示所選 tag 與成功發布工作的連結。找不到符合條件的成功發布工作時，會在 SSH 前停止。分支上較新的 commit 若尚未成功發布，自動部署仍使用最後成功的版本；VM 的程式與 Compose 設定都切到該版本，使用 detached HEAD。若 commit 已不在目前分支歷史中，部署停止。同一時間只執行一個正式部署。
+
+兩次 Docker build 分別用於發布前掃描與正式推送，無須複製其中任何一個 build digest。自動選擇使用成功發布工作的 commit tag。部署仍由 `Run workflow` 手動觸發。
 
 ## 更新
 
-手動更新：
+建議重新執行部署 workflow，將 `image_tag` 留空。手動部署指定映像時，先從成功發布工作取得完整 commit，並讓 checkout 與映像一致（以下以 `main` 為例）：
 
 ```bash
 cd /home/ubuntu/Mahjong
-git pull --ff-only
-docker compose --env-file .env -f docker-compose.oracle.yml pull
-docker compose --env-file .env -f docker-compose.oracle.yml up -d
-```
-
-部署指定 immutable image：
-
-```bash
-printf 'MAHJONG_IMAGE=ghcr.io/5gswatergod/mahjong:sha-0123456789abcdef0123456789abcdef01234567\n' > .deploy.env
+set -e
+COMMIT=0123456789abcdef0123456789abcdef01234567 # 換成成功發布的完整 commit
+test -z "$(git status --porcelain --untracked-files=no)"
+git fetch origin main
+git merge-base --is-ancestor "$COMMIT" FETCH_HEAD
+git checkout --detach "$COMMIT"
+umask 077
+printf 'MAHJONG_IMAGE=ghcr.io/5gswatergod/mahjong:sha-%s\n' "$COMMIT" > .deploy.env
 docker compose --env-file .env --env-file .deploy.env -f docker-compose.oracle.yml pull
 docker compose --env-file .env --env-file .deploy.env -f docker-compose.oracle.yml up -d
 ```
