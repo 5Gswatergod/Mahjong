@@ -1,0 +1,2323 @@
+@media (max-width: 1180px) {
+  .gameScene {
+    grid-template-columns: 220px minmax(0, 1fr);
+  }
+
+  .activeGameScene {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .statusPanel {
+    grid-column: 1 / -1;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .boardStack {
+    grid-template-rows: minmax(430px, 1fr) auto auto;
+  }
+
+  .gameBoard {
+    min-height: 430px;
+  }
+
+  .activeGameScene .gameBoard {
+    min-height: 500px;
+  }
+}
+
+@media (min-width: 861px) and (max-width: 1366px) and (orientation: landscape) {
+  .gameAppShell {
+    padding: 10px 10px calc(10px + env(safe-area-inset-bottom, 0px));
+  }
+
+  .gameExperience {
+    min-height: calc(100dvh - 20px - env(safe-area-inset-bottom, 0px));
+    gap: 8px;
+  }
+
+  .activeGameScene .boardStack {
+    width: 100%;
+    grid-template-rows: minmax(560px, 1fr) auto auto;
+    gap: 8px;
+  }
+
+  .activeGameScene .gameBoard {
+    min-height: 560px;
+  }
+
+  .riverLane {
+    gap: 3px;
+  }
+
+  .river0 {
+    bottom: 21%;
+    max-width: 214px;
+  }
+
+  .river2 {
+    top: 19%;
+    max-width: 214px;
+  }
+
+  .river1 {
+    right: 24%;
+    width: 214px;
+  }
+
+  .river3 {
+    left: 24%;
+    width: 214px;
+  }
+
+  .riverLane .miniTile {
+    width: 24px;
+    min-width: 24px;
+    height: 34px;
+    border-radius: 4px;
+  }
+
+  .centerConsole {
+    top: 53%;
+    width: 144px;
+    min-height: 0;
+    aspect-ratio: 1;
+    padding: 16px 10px 9px;
+    gap: 4px;
+  }
+
+  .windMarker {
+    width: 30px;
+    height: 27px;
+    font-size: 12px;
+  }
+
+  .markerTop {
+    top: -15px;
+  }
+
+  .markerRight {
+    right: -15px;
+  }
+
+  .markerBottom {
+    bottom: -15px;
+  }
+
+  .markerLeft {
+    left: -15px;
+  }
+
+  .roundDial {
+    gap: 3px;
+  }
+
+  .roundDial span,
+  .roundDial strong {
+    padding: 3px 4px;
+    font-size: 10px;
+  }
+
+  .lastDiscardLabel {
+    font-size: 10px;
+  }
+
+  .centerPoints strong {
+    font-size: 21px;
+  }
+
+  .centerPoints span {
+    font-size: 10px;
+  }
+
+  .turnCountdown {
+    min-width: 104px;
+    min-height: 42px;
+    padding: 4px 6px;
+    gap: 6px;
+  }
+
+  .timerRing {
+    width: 31px;
+    height: 31px;
+  }
+
+  .timerMeta strong {
+    font-size: 11px;
+  }
+
+  .timerMeta span {
+    font-size: 10px;
+  }
+
+  .centerDora .miniTile {
+    width: 20px;
+    min-width: 20px;
+    height: 28px;
+  }
+
+  .lastDiscard .miniTile {
+    width: 23px;
+    min-width: 23px;
+    height: 32px;
+  }
+
+  .centerCountdown {
+    grid-template-columns: 23px minmax(0, 1fr);
+    gap: 4px;
+    padding: 2px 5px;
+  }
+
+  .centerCountdown strong {
+    width: 23px;
+    height: 23px;
+    font-size: 10px;
+  }
+
+  .centerCountdown span {
+    font-size: 9px;
+  }
+
+  .handDock {
+    padding-bottom: calc(10px + env(safe-area-inset-bottom, 0px));
+  }
+}
+
+@media (max-width: 860px) {
+  .gameAppShell {
+    padding: 8px;
+  }
+
+  .gameExperience {
+    min-height: calc(100vh - 16px);
+    min-height: calc(100dvh - 16px);
+  }
+
+  .gameHeader {
+    align-items: flex-start;
+  }
+
+  .gameTitle h1 {
+    font-size: 17px;
+  }
+
+  .gameScene {
+    grid-template-columns: 1fr;
+  }
+
+  .activeGameScene {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .handDock.hasTingHint {
+    grid-template-columns: 48px minmax(0, 1fr);
+  }
+
+  .handTingHint {
+    grid-column: 2;
+    min-height: 52px;
+  }
+
+  .handTingTiles .miniTile {
+    width: 20px;
+    min-width: 20px;
+    height: 28px;
+  }
+
+  .roomLobby {
+    grid-template-columns: 1fr;
+  }
+
+  .seatManager {
+    order: 2;
+  }
+
+  .lobbySide .seatManager {
+    order: 0;
+  }
+
+  .lobbyInfoPanel {
+    order: 1;
+  }
+
+  .boardStack {
+    order: 1;
+    grid-template-rows: minmax(340px, 1fr) auto auto;
+  }
+
+  .activeGameScene .boardStack {
+    grid-template-rows: minmax(420px, 1fr) auto auto;
+  }
+
+  .statusPanel {
+    order: 3;
+    grid-column: auto;
+    grid-template-columns: 1fr;
+  }
+
+  .gameBoard {
+    min-height: 340px;
+  }
+
+  .activeGameScene .gameBoard {
+    min-height: 420px;
+  }
+
+  .lobbyTableArea {
+    grid-template-rows: minmax(340px, 1fr) auto;
+  }
+
+  .seatDrawCeremony {
+    top: 50%;
+    width: min(520px, calc(100% - 20px));
+    padding: 12px;
+  }
+
+  .seatDrawCards {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .seatDrawCard {
+    min-height: 134px;
+    grid-template-rows: auto 58px auto auto;
+  }
+
+  .seatDrawTile {
+    width: 42px;
+    height: 58px;
+    font-size: 22px;
+  }
+
+  .wallTop {
+    left: 28%;
+    right: 3%;
+    top: 12px;
+  }
+
+  .wallRight,
+  .wallLeft {
+    display: none;
+  }
+
+  .tileBacks span {
+    width: 16px;
+    height: 24px;
+  }
+
+  .playerSpot {
+    min-width: 150px;
+  }
+
+  .spot0 {
+    width: min(430px, 86%);
+    bottom: 8px;
+  }
+
+  .spot1 {
+    right: 10px;
+    width: 62px;
+    min-width: 62px;
+  }
+
+  .spot2 {
+    top: 12px;
+    width: min(370px, 76%);
+  }
+
+  .spot3 {
+    left: 10px;
+    width: 62px;
+    min-width: 62px;
+  }
+
+  .playerBadge {
+    grid-template-columns: 32px minmax(0, 1fr);
+  }
+
+  .playerBadge .turnChip {
+    grid-column: 1 / -1;
+    justify-self: start;
+    min-height: 22px;
+  }
+
+  .spot1 .playerBadge,
+  .spot3 .playerBadge {
+    min-height: 46px;
+    grid-template-columns: 32px;
+    justify-content: center;
+    padding: 6px;
+  }
+
+  .spot1 .playerBadge > div,
+  .spot3 .playerBadge > div {
+    display: none;
+  }
+
+  .spot1 .playerBadge .turnChip,
+  .spot3 .playerBadge .turnChip {
+    position: absolute;
+    left: 50%;
+    top: 40px;
+    min-width: 42px;
+    min-height: 22px;
+    transform: translateX(-50%);
+  }
+
+  .spot1 .playerSpotStats,
+  .spot2 .playerSpotStats,
+  .spot3 .playerSpotStats,
+  .spot0 .playerSpotStats {
+    display: none;
+  }
+
+  .avatar {
+    width: 30px;
+    height: 30px;
+  }
+
+  .opponentWall,
+  .spotMelds {
+    display: none;
+  }
+
+  .miniTile {
+    width: 22px;
+    min-width: 22px;
+    height: 31px;
+  }
+
+  .concealedMeld .tileBacks span {
+    width: 22px;
+    height: 31px;
+  }
+
+  .river0 {
+    bottom: 18%;
+    max-width: 168px;
+  }
+
+  .river2 {
+    top: 18%;
+    max-width: 168px;
+  }
+
+  .riverLane .miniTile {
+    width: 20px;
+    min-width: 20px;
+    height: 28px;
+  }
+
+  .centerConsole {
+    top: 51%;
+    width: min(126px, 39%);
+    min-height: 0;
+    aspect-ratio: 1;
+    padding: 10px 8px 7px;
+    gap: 3px;
+  }
+
+  .windMarker {
+    width: 28px;
+    height: 25px;
+    font-size: 11px;
+  }
+
+  .markerTop {
+    top: -14px;
+  }
+
+  .markerRight {
+    right: -14px;
+  }
+
+  .markerBottom {
+    bottom: -14px;
+  }
+
+  .markerLeft {
+    left: -14px;
+  }
+
+  .roundDial {
+    display: none;
+  }
+
+  .roundDial span,
+  .roundDial strong {
+    padding: 2px 3px;
+    font-size: 9px;
+  }
+
+  .lastDiscardLabel {
+    min-height: 13px;
+    font-size: 9px;
+    line-height: 13px;
+  }
+
+  .centerWallCount strong {
+    font-size: 19px;
+  }
+
+  .lastDiscardTileSlot {
+    width: 24px;
+    height: 30px;
+  }
+
+  .lastDiscard {
+    grid-template-rows: 30px 13px;
+    padding: 2px 5px;
+  }
+
+  .centerPoints strong {
+    font-size: 16px;
+  }
+
+  .centerPoints span {
+    font-size: 9px;
+  }
+
+  .turnCountdown {
+    min-width: 92px;
+    min-height: 32px;
+    padding: 3px 5px;
+    gap: 5px;
+  }
+
+  .timerRing {
+    width: 28px;
+    height: 28px;
+  }
+
+  .timerMeta strong,
+  .timerMeta span {
+    font-size: 9px;
+  }
+
+  .lastDiscard .miniTile {
+    width: 22px;
+    min-width: 22px;
+    height: 30px;
+  }
+
+  .centerCountdown {
+    grid-template-columns: 21px minmax(0, 1fr);
+    gap: 3px;
+    padding: 2px 4px;
+  }
+
+  .centerCountdown strong {
+    width: 21px;
+    height: 21px;
+    font-size: 10px;
+  }
+
+  .centerCountdown span {
+    font-size: 8px;
+  }
+
+  .handDock {
+    position: sticky;
+    bottom: 0;
+    z-index: 8;
+    min-height: 96px;
+    grid-template-columns: 42px minmax(0, 1fr);
+    padding: 10px;
+  }
+
+  .handStatus {
+    min-height: 64px;
+  }
+
+  .tileButton {
+    flex-basis: 39px;
+    width: 39px;
+    height: 62px;
+  }
+
+  .tileButton.drawn {
+    margin-left: 8px;
+  }
+
+  .settlementBackdrop {
+    padding:
+      max(10px, env(safe-area-inset-top, 0px))
+      max(10px, env(safe-area-inset-right, 0px))
+      max(10px, env(safe-area-inset-bottom, 0px))
+      max(10px, env(safe-area-inset-left, 0px));
+    place-items: stretch;
+  }
+
+  .catalogBackdrop {
+    padding: 10px;
+  }
+
+  .catalogPanel {
+    max-height: calc(100vh - 20px);
+  }
+
+  .catalogHeader {
+    min-height: 86px;
+    padding: 18px 58px 16px 18px;
+  }
+
+  .catalogHeader h2 {
+    font-size: 21px;
+  }
+
+  .catalogRow {
+    grid-template-columns: minmax(92px, 1fr) auto;
+    gap: 8px 10px;
+  }
+
+  .catalogHead {
+    display: none;
+  }
+
+  .catalogRow span:last-child {
+    grid-column: 1 / -1;
+  }
+
+  .settlementScene {
+    width: 100%;
+    height: calc(100dvh - max(10px, env(safe-area-inset-top, 0px)) - max(10px, env(safe-area-inset-bottom, 0px)));
+    min-height: 0;
+    max-height: none;
+    grid-template-columns: 1fr;
+    grid-template-rows: auto minmax(0, 1fr);
+    overflow: hidden;
+  }
+
+  .winnerShowcase {
+    min-height: clamp(112px, 24dvh, 168px);
+    padding: 18px;
+    flex-direction: row;
+    align-items: flex-end;
+    justify-content: flex-start;
+  }
+
+  .settlementBoard {
+    clip-path: none;
+    min-height: 0;
+    padding: 18px;
+    grid-template-rows: auto auto auto minmax(0, 1fr) auto auto;
+    gap: 14px;
+    overflow: hidden;
+  }
+
+  .closeSettlement {
+    right: 12px;
+    top: 12px;
+  }
+
+  .settlementTiles {
+    max-height: 124px;
+  }
+
+  .settlementStats {
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+
+  .fanDial {
+    width: 92px;
+    height: 92px;
+  }
+
+  .fanDial strong {
+    font-size: 34px;
+  }
+
+  .bigResult {
+    justify-content: start;
+    flex-wrap: wrap;
+  }
+
+  .settlementActions {
+    position: sticky;
+    bottom: 0;
+    z-index: 2;
+    padding-top: 4px;
+    background: linear-gradient(180deg, rgba(21, 35, 55, 0), rgba(21, 35, 55, 0.96) 38%);
+  }
+}
+
+@media (max-height: 760px) and (orientation: landscape) {
+  .gameAppShell {
+    padding: 6px;
+  }
+
+  .gameExperience {
+    min-height: calc(100vh - 12px);
+    min-height: calc(100dvh - 12px);
+    gap: 6px;
+  }
+
+  .gameHeader {
+    min-height: 52px;
+    padding: 6px 8px;
+  }
+
+  .gameScene {
+    gap: 8px;
+  }
+
+  .seatManager,
+  .infoPanel {
+    padding: 8px;
+  }
+
+  .seatRow {
+    min-height: 48px;
+  }
+
+  .boardStack {
+    grid-template-rows: minmax(330px, 1fr) auto auto;
+    gap: 6px;
+  }
+
+  .activeGameScene .boardStack {
+    grid-template-rows: minmax(430px, 1fr) auto auto;
+  }
+
+  .gameBoard {
+    min-height: 330px;
+  }
+
+  .activeGameScene .gameBoard {
+    min-height: 430px;
+  }
+
+  .centerConsole {
+    min-height: 0;
+    aspect-ratio: 1;
+    padding: 8px;
+  }
+
+  .handDock {
+    min-height: 88px;
+    padding: 8px;
+  }
+
+  .handStatus {
+    min-height: 58px;
+  }
+
+  .handDock.hasTingHint {
+    grid-template-columns: 42px minmax(0, 1fr) minmax(104px, 136px);
+  }
+
+  .handTingHint {
+    min-height: 58px;
+    padding: 6px;
+  }
+
+  .handTingHint strong {
+    font-size: 12px;
+  }
+
+  .tileButton {
+    flex-basis: 38px;
+    width: 38px;
+    height: 59px;
+  }
+}
+
+@media (max-width: 560px) {
+  .lobbyAppShell {
+    padding: 10px;
+  }
+
+  .entryPanel {
+    padding: 16px;
+  }
+
+  .entryHero {
+    align-items: flex-start;
+  }
+
+  .entryPanel h1 {
+    font-size: 23px;
+  }
+
+  .joinBox,
+  .modePicker,
+  .settingsGrid,
+  .lobbyReadyBar {
+    grid-template-columns: 1fr;
+  }
+
+  .spectatorDock {
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .spectatorStatus,
+  .spectatorLobbyState {
+    min-width: 132px;
+  }
+
+  .gameHeaderActions {
+    gap: 6px;
+  }
+
+  .iconButton {
+    width: 38px;
+    min-height: 38px;
+  }
+
+  .handDock.hasTingHint {
+    grid-template-columns: 42px minmax(0, 1fr);
+  }
+
+  .boardStack {
+    grid-template-rows: minmax(380px, 1fr) auto auto;
+  }
+
+  .gameBoard {
+    min-height: 380px;
+  }
+
+  .spot1,
+  .spot3 {
+    width: 132px;
+  }
+
+  .spotRiver {
+    min-height: 28px;
+    max-height: 58px;
+    overflow: hidden;
+  }
+
+  .centerConsole {
+    width: min(118px, 38%);
+  }
+
+  .catalogHeader {
+    padding: 16px 54px 14px 16px;
+  }
+
+  .catalogTable {
+    padding: 8px;
+  }
+
+  .catalogRow {
+    padding: 9px 10px;
+    font-size: 13px;
+  }
+
+  .settlementTiles {
+    min-height: 54px;
+    max-height: 104px;
+    padding: 2px 42px 2px 2px;
+    gap: 4px;
+  }
+
+  .settlementTiles .tileButton {
+    flex-basis: 36px;
+    width: 36px;
+    height: 56px;
+  }
+
+  .settlementMeld {
+    min-height: 42px;
+    padding: 3px;
+  }
+
+  .settlementMeld .miniTile,
+  .settlementMeld .tileBacks span {
+    width: 20px;
+    min-width: 20px;
+    height: 28px;
+  }
+
+  .winnerShowcase {
+    min-height: 96px;
+    padding: 12px;
+    gap: 10px;
+  }
+
+  .winnerAvatar {
+    width: 56px;
+    height: 56px;
+    font-size: 26px;
+    box-shadow: 0 5px 0 #8d682d;
+  }
+
+  .winnerLabel {
+    margin-bottom: 4px;
+    padding: 4px 7px;
+    font-size: 10px;
+  }
+
+  .winnerShowcase h2 {
+    font-size: 20px;
+  }
+
+  .winnerShowcase p {
+    font-size: 12px;
+  }
+
+  .settlementBoard {
+    padding: 12px;
+    gap: 10px;
+  }
+
+  .closeSettlement {
+    width: 34px;
+    height: 34px;
+    right: 10px;
+    top: 10px;
+  }
+
+  .winningTileSummary {
+    min-height: 34px;
+    gap: 7px;
+  }
+
+  .fanDial {
+    width: 72px;
+    height: 72px;
+  }
+
+  .fanDial strong {
+    font-size: 28px;
+  }
+
+  .patternPill {
+    min-height: 24px;
+    padding: 4px 7px;
+    font-size: 11px;
+  }
+
+  .scoreboardRows {
+    gap: 5px;
+  }
+
+  .scoreRow {
+    min-height: 36px;
+    grid-template-columns: 28px minmax(0, 1fr) auto;
+    gap: 6px;
+    padding: 5px 6px;
+  }
+
+  .scoreWind {
+    width: 24px;
+    height: 24px;
+  }
+
+  .scorePlayerCell strong {
+    gap: 5px;
+  }
+
+  .scoreTaiBadge,
+  .scoreTaiAdjustments span {
+    font-size: 10px;
+  }
+
+  .bigResult {
+    gap: 8px;
+  }
+
+  .bigResult span {
+    font-size: clamp(26px, 12vw, 44px);
+  }
+
+  .bigResult strong {
+    font-size: clamp(22px, 8vw, 34px);
+  }
+
+  .settlementActions {
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .settlementActions .readyButton,
+  .settlementActions .secondaryButton {
+    width: 100%;
+    min-height: 42px;
+  }
+}
+
+.tableStage {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  transform: none;
+  transform-origin: center;
+}
+
+.scaledTableBoard {
+  --table-edge: clamp(8px, 1vw, 16px);
+  --table-badge-width: clamp(150px, 13vw, 178px);
+  --table-corner-row-offset: calc(var(--table-edge) + 64px);
+  --table-flower-x: calc(var(--table-edge) + var(--table-badge-width) + 14px);
+  --table-flower-y: calc(var(--table-edge) + 6px);
+  --table-side-spot: clamp(112px, 10.8vw, 148px);
+  --table-horizontal-spot-width: min(760px, calc(100% - (var(--table-side-spot) * 2) - 96px));
+  --table-top-wall-y: clamp(78px, 8.8dvh, 96px);
+  --table-top-spot-y: clamp(120px, 13.5dvh, 152px);
+  --table-bottom-spot-y: clamp(104px, 12.8dvh, 132px);
+}
+
+.scaledTableBoard .playerBadgeRail {
+  position: absolute;
+  z-index: 7;
+  width: var(--table-badge-width);
+  pointer-events: none;
+  filter: drop-shadow(0 10px 12px rgba(0, 0, 0, 0.32));
+}
+
+.scaledTableBoard .meldRail {
+  position: absolute;
+  z-index: 6;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+  max-width: 300px;
+  padding: 3px;
+  border: 1px solid rgba(255, 232, 178, 0.12);
+  border-radius: 6px;
+  background: rgba(4, 8, 16, 0.22);
+  box-shadow: 0 8px 18px rgba(0, 0, 0, 0.2);
+  pointer-events: none;
+}
+
+.scaledTableBoard .meldRail0 {
+  right: var(--table-edge);
+  bottom: var(--table-corner-row-offset);
+  justify-content: flex-end;
+}
+
+.scaledTableBoard .meldRail1 {
+  right: var(--table-edge);
+  top: var(--table-corner-row-offset);
+  justify-content: flex-end;
+}
+
+.scaledTableBoard .meldRail2 {
+  left: var(--table-edge);
+  top: var(--table-corner-row-offset);
+}
+
+.scaledTableBoard .meldRail3 {
+  left: var(--table-edge);
+  bottom: var(--table-corner-row-offset);
+}
+
+.scaledTableBoard .flowerRail {
+  position: absolute;
+  z-index: 6;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  max-width: 236px;
+  padding: 3px;
+  border: 1px solid rgba(245, 202, 96, 0.18);
+  border-radius: 6px;
+  background: rgba(4, 8, 16, 0.22);
+  box-shadow: 0 8px 18px rgba(0, 0, 0, 0.2);
+  pointer-events: none;
+}
+
+.scaledTableBoard .flowerRail0 {
+  right: var(--table-flower-x);
+  bottom: var(--table-flower-y);
+  justify-content: flex-end;
+}
+
+.scaledTableBoard .flowerRail1 {
+  right: var(--table-flower-x);
+  top: var(--table-flower-y);
+  justify-content: flex-end;
+}
+
+.scaledTableBoard .flowerRail2 {
+  left: var(--table-flower-x);
+  top: var(--table-flower-y);
+}
+
+.scaledTableBoard .flowerRail3 {
+  left: var(--table-flower-x);
+  bottom: var(--table-flower-y);
+}
+
+.scaledTableBoard .tableInfoPanel {
+  position: absolute;
+  right: calc(var(--table-flower-x) + 8px);
+  bottom: calc(var(--table-corner-row-offset) + 48px);
+  z-index: 6;
+  width: 190px;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 4px;
+  padding: 5px;
+  color: #f8efd0;
+  background: rgba(4, 8, 16, 0.36);
+  border: 1px solid rgba(245, 202, 96, 0.18);
+  border-radius: 6px;
+  box-shadow: 0 8px 18px rgba(0, 0, 0, 0.22);
+  pointer-events: none;
+}
+
+.scaledTableBoard .tableInfoPanel span,
+.scaledTableBoard .tableInfoPanel strong {
+  min-width: 0;
+  min-height: 20px;
+  padding: 3px 5px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  background: rgba(42, 64, 84, 0.62);
+  border: 1px solid rgba(101, 198, 202, 0.14);
+  border-radius: 5px;
+  font-size: 10px;
+  font-weight: 900;
+}
+
+.scaledTableBoard .tableInfoPanel strong {
+  color: #8ce6df;
+}
+
+.scaledTableBoard .tableInfoPanel .latencyInfo {
+  grid-column: 1 / -1;
+  justify-content: flex-end;
+  color: #cbd6e2;
+}
+
+.scaledTableBoard .badge0 {
+  right: var(--table-edge);
+  bottom: var(--table-edge);
+}
+
+.scaledTableBoard .badge1 {
+  right: var(--table-edge);
+  top: var(--table-edge);
+}
+
+.scaledTableBoard .badge2 {
+  left: var(--table-edge);
+  top: var(--table-edge);
+}
+
+.scaledTableBoard .badge3 {
+  left: var(--table-edge);
+  bottom: var(--table-edge);
+}
+
+.scaledTableBoard .playerBadge {
+  min-height: 54px;
+  grid-template-columns: 42px minmax(0, 1fr) auto;
+  padding: 5px 6px;
+}
+
+.scaledTableBoard .playerBadgeRail.active .playerBadge {
+  border-color: rgba(245, 202, 96, 0.78);
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 255, 255, 0.05),
+    0 0 0 2px rgba(245, 202, 96, 0.16),
+    0 5px 0 rgba(3, 6, 12, 0.42);
+}
+
+.scaledTableBoard .playerBadge .avatar {
+  width: 40px;
+  height: 40px;
+}
+
+.scaledTableBoard .playerBadge .turnChip {
+  grid-column: auto;
+  justify-self: end;
+  min-width: 38px;
+  min-height: 22px;
+  margin-top: 0;
+  padding: 0 6px;
+}
+
+.scaledTableBoard .playerSpot {
+  position: absolute;
+  z-index: 4;
+  min-width: 0;
+  display: grid;
+  justify-items: center;
+  gap: 5px;
+  filter: none;
+}
+
+.scaledTableBoard .wallTop {
+  left: 25%;
+  right: 25%;
+  top: var(--table-top-wall-y);
+}
+
+.scaledTableBoard .wallRight {
+  right: 7%;
+  top: 29%;
+}
+
+.scaledTableBoard .wallLeft {
+  left: 7%;
+  top: 29%;
+}
+
+.scaledTableBoard .spot0 {
+  left: 50%;
+  bottom: var(--table-bottom-spot-y);
+  width: var(--table-horizontal-spot-width);
+  transform: translateX(-50%);
+}
+
+.scaledTableBoard .spot1 {
+  right: var(--table-side-spot);
+  top: 50%;
+  width: 102px;
+  transform: translateY(-50%);
+}
+
+.scaledTableBoard .spot2 {
+  left: 50%;
+  top: var(--table-top-spot-y);
+  width: var(--table-horizontal-spot-width);
+  transform: translateX(-50%);
+}
+
+.scaledTableBoard .spot3 {
+  left: var(--table-side-spot);
+  top: 50%;
+  width: 102px;
+  transform: translateY(-50%);
+}
+
+.scaledTableBoard .revealedHandRail {
+  max-width: 100%;
+  background: rgba(7, 10, 18, 0.18);
+  backdrop-filter: blur(4px);
+}
+
+.scaledTableBoard .spot0 .revealedHandRail,
+.scaledTableBoard .spot2 .revealedHandRail {
+  flex-wrap: nowrap;
+}
+
+.scaledTableBoard .revealedHandRail.side {
+  grid-template-columns: repeat(3, 25px);
+}
+
+.scaledTableBoard .spotMelds {
+  max-width: 100%;
+}
+
+.scaledTableBoard .spot0 .spotMelds,
+.scaledTableBoard .spot2 .spotMelds {
+  max-width: 150px;
+}
+
+.scaledTableBoard .spot0:has(.revealedHandRail) .spotMelds,
+.scaledTableBoard .spot2:has(.revealedHandRail) .spotMelds {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+}
+
+.scaledTableBoard .spot0:has(.revealedHandRail) .spotMelds {
+  left: 0;
+}
+
+.scaledTableBoard .spot2:has(.revealedHandRail) .spotMelds {
+  right: 0;
+}
+
+@media (min-width: 861px) {
+  .scaledTableBoard .riverLane {
+    gap: 4px;
+  }
+
+  .scaledTableBoard .river0 {
+    bottom: 13%;
+    max-width: 270px;
+  }
+
+  .scaledTableBoard .river2 {
+    top: 16%;
+    max-width: 270px;
+  }
+
+  .scaledTableBoard .river1 {
+    right: 31%;
+    width: 250px;
+  }
+
+  .scaledTableBoard .river3 {
+    left: 31%;
+    width: 250px;
+  }
+
+  .scaledTableBoard .riverLane .miniTile {
+    width: 28px;
+    min-width: 28px;
+    height: 39px;
+    border-radius: 5px;
+  }
+
+  .scaledTableBoard .centerConsole {
+    left: 50%;
+    top: 52%;
+    width: 158px;
+    min-height: 0;
+    aspect-ratio: 1;
+    padding: 18px 12px 10px;
+    gap: 5px;
+    transform: translate(-50%, -50%);
+  }
+
+  .scaledTableBoard .windMarker {
+    width: 34px;
+    height: 30px;
+    font-size: inherit;
+  }
+
+  .scaledTableBoard .markerTop {
+    top: -18px;
+  }
+
+  .scaledTableBoard .markerRight {
+    right: -18px;
+  }
+
+  .scaledTableBoard .markerBottom {
+    bottom: -18px;
+  }
+
+  .scaledTableBoard .markerLeft {
+    left: -18px;
+  }
+
+  .scaledTableBoard .roundDial {
+    gap: 4px;
+  }
+
+  .scaledTableBoard .centerWallCount strong {
+    font-size: 24px;
+  }
+
+  .scaledTableBoard .lastDiscardLabel {
+    font-size: 10px;
+  }
+
+  .scaledTableBoard .centerCountdown strong {
+    width: 24px;
+    height: 24px;
+    font-size: 11px;
+  }
+
+  .scaledTableBoard .centerCountdown span {
+    font-size: 10px;
+  }
+
+  .scaledTableBoard .centerPoints strong {
+    font-size: 22px;
+  }
+
+  .scaledTableBoard .centerPoints span {
+    font-size: 11px;
+  }
+
+  .scaledTableBoard .turnCountdown {
+    min-width: 114px;
+    min-height: 44px;
+    padding: 5px 7px;
+    gap: 8px;
+  }
+
+  .scaledTableBoard .timerRing {
+    width: 32px;
+    height: 32px;
+  }
+
+  .scaledTableBoard .timerMeta strong {
+    font-size: 12px;
+  }
+
+  .scaledTableBoard .timerMeta span {
+    font-size: 11px;
+  }
+
+  .scaledTableBoard .centerDora .miniTile {
+    width: 22px;
+    min-width: 22px;
+    height: 31px;
+  }
+
+  .scaledTableBoard .lastDiscard .miniTile {
+    width: 24px;
+    min-width: 24px;
+    height: 33px;
+  }
+}
+
+@media (min-width: 861px) and (max-width: 1366px) and (min-height: 820px) {
+  .activeGameScene .boardStack {
+    width: 100%;
+    grid-template-rows: minmax(620px, 720px) auto auto;
+  }
+
+  .activeGameScene .gameBoard {
+    min-height: min(720px, calc(100dvh - 244px));
+  }
+
+  .scaledTableBoard {
+    --table-edge: 10px;
+    --table-badge-width: clamp(156px, 13vw, 170px);
+    --table-corner-row-offset: 70px;
+    --table-flower-x: calc(var(--table-edge) + var(--table-badge-width) + 12px);
+    --table-flower-y: 14px;
+    --table-side-spot: clamp(114px, 10vw, 132px);
+    --table-horizontal-spot-width: min(700px, calc(100% - (var(--table-side-spot) * 2) - 78px));
+    --table-top-wall-y: 90px;
+    --table-top-spot-y: 140px;
+    --table-bottom-spot-y: 118px;
+  }
+
+  .scaledTableBoard .meldRail {
+    max-width: 248px;
+  }
+
+  .scaledTableBoard .flowerRail {
+    max-width: 184px;
+  }
+
+  .scaledTableBoard .wallTop {
+    left: 27%;
+    right: 27%;
+  }
+
+  .scaledTableBoard .wallRight {
+    right: 5.5%;
+    top: 31%;
+  }
+
+  .scaledTableBoard .wallLeft {
+    left: 5.5%;
+    top: 31%;
+  }
+
+  .scaledTableBoard .river1 {
+    right: 29%;
+    width: 224px;
+  }
+
+  .scaledTableBoard .river3 {
+    left: 29%;
+    width: 224px;
+  }
+}
+
+@media (min-width: 861px) and (max-width: 1180px) and (orientation: portrait) {
+  .gameAppShell {
+    padding: 10px 10px calc(10px + env(safe-area-inset-bottom, 0px));
+  }
+
+  .gameExperience {
+    min-height: calc(100dvh - 20px - env(safe-area-inset-bottom, 0px));
+  }
+
+  .activeGameScene .boardStack {
+    grid-template-rows: minmax(700px, 1fr) auto auto;
+  }
+
+  .activeGameScene .gameBoard {
+    min-height: min(820px, calc(100dvh - 228px));
+  }
+
+  .scaledTableBoard {
+    --table-side-spot: 112px;
+    --table-horizontal-spot-width: min(680px, calc(100% - 304px));
+    --table-top-wall-y: 96px;
+    --table-top-spot-y: 152px;
+    --table-bottom-spot-y: 126px;
+  }
+}
+
+@media (max-width: 860px) {
+  .scaledTableBoard .tableStage {
+    inset: 0;
+    left: auto;
+    top: auto;
+    width: 100%;
+    height: 100%;
+    transform: none;
+  }
+
+  .scaledTableBoard {
+    --table-edge: 6px;
+    --table-badge-width: clamp(108px, 32vw, 128px);
+    --table-corner-row-offset: calc(var(--table-edge) + 52px);
+    --table-flower-x: calc(var(--table-edge) + var(--table-badge-width) + 8px);
+    --table-flower-y: var(--table-edge);
+    --table-side-spot: clamp(70px, 18vw, 92px);
+    --table-horizontal-spot-width: min(360px, 76%);
+    --table-top-wall-y: 70px;
+    --table-top-spot-y: 92px;
+    --table-bottom-spot-y: 72px;
+  }
+
+  .scaledTableBoard .playerBadgeRail {
+    width: var(--table-badge-width);
+  }
+
+  .scaledTableBoard .wallTop {
+    left: 15%;
+    right: 15%;
+    top: var(--table-top-wall-y);
+  }
+
+  .scaledTableBoard .wallRight,
+  .scaledTableBoard .wallLeft {
+    display: none;
+  }
+
+  .scaledTableBoard .wallRail .tileBacks {
+    justify-content: center;
+    gap: 2px;
+  }
+
+  .scaledTableBoard .wallRail .tileBacks span {
+    width: clamp(11px, 3.2vw, 14px);
+    height: clamp(17px, 4.9vw, 21px);
+  }
+
+  .scaledTableBoard .meldRail {
+    gap: 2px;
+    max-width: 126px;
+    padding: 2px;
+  }
+
+  .scaledTableBoard .meldRail0 {
+    right: var(--table-edge);
+    bottom: var(--table-corner-row-offset);
+  }
+
+  .scaledTableBoard .meldRail1 {
+    right: var(--table-edge);
+    top: var(--table-corner-row-offset);
+  }
+
+  .scaledTableBoard .meldRail2 {
+    left: var(--table-edge);
+    top: var(--table-corner-row-offset);
+  }
+
+  .scaledTableBoard .meldRail3 {
+    left: var(--table-edge);
+    bottom: var(--table-corner-row-offset);
+  }
+
+  .scaledTableBoard .flowerRail {
+    gap: 2px;
+    max-width: 110px;
+    padding: 2px;
+  }
+
+  .scaledTableBoard .flowerRail .miniTile {
+    width: 20px;
+    min-width: 20px;
+    height: 28px;
+    border-radius: 4px;
+  }
+
+  .scaledTableBoard .flowerRail0 {
+    right: var(--table-flower-x);
+    bottom: var(--table-flower-y);
+  }
+
+  .scaledTableBoard .flowerRail1 {
+    right: var(--table-flower-x);
+    top: var(--table-flower-y);
+  }
+
+  .scaledTableBoard .flowerRail2 {
+    left: var(--table-flower-x);
+    top: var(--table-flower-y);
+  }
+
+  .scaledTableBoard .flowerRail3 {
+    left: var(--table-flower-x);
+    bottom: var(--table-flower-y);
+  }
+
+  .scaledTableBoard .badge0 {
+    right: var(--table-edge);
+    bottom: var(--table-edge);
+  }
+
+  .scaledTableBoard .badge1 {
+    right: var(--table-edge);
+    top: var(--table-edge);
+  }
+
+  .scaledTableBoard .badge2 {
+    left: var(--table-edge);
+    top: var(--table-edge);
+  }
+
+  .scaledTableBoard .badge3 {
+    left: var(--table-edge);
+    bottom: var(--table-edge);
+  }
+
+  .scaledTableBoard .playerBadge {
+    min-height: 46px;
+    grid-template-columns: 32px minmax(0, 1fr);
+    padding: 5px;
+  }
+
+  .scaledTableBoard .playerBadge .avatar {
+    width: 30px;
+    height: 30px;
+  }
+
+  .scaledTableBoard .playerBadge .turnChip {
+    grid-column: 1 / -1;
+    justify-self: start;
+    min-height: 20px;
+    margin-top: -2px;
+    font-size: 10px;
+  }
+
+  .scaledTableBoard .badge1 .playerBadge,
+  .scaledTableBoard .badge3 .playerBadge {
+    grid-template-columns: 32px minmax(0, 1fr);
+    justify-content: stretch;
+  }
+
+  .scaledTableBoard .badge1 .playerBadge .turnChip,
+  .scaledTableBoard .badge3 .playerBadge .turnChip {
+    justify-self: start;
+  }
+
+  .scaledTableBoard .tableInfoPanel {
+    right: calc(var(--table-flower-x) + 4px);
+    bottom: calc(var(--table-corner-row-offset) + 38px);
+    width: 152px;
+    gap: 3px;
+    padding: 4px;
+  }
+
+  .scaledTableBoard .tableInfoPanel span,
+  .scaledTableBoard .tableInfoPanel strong {
+    min-height: 18px;
+    padding: 2px 4px;
+    font-size: 9px;
+  }
+
+  .scaledTableBoard .spot0 {
+    bottom: var(--table-bottom-spot-y);
+    width: var(--table-horizontal-spot-width);
+  }
+
+  .scaledTableBoard .spot1 {
+    right: var(--table-side-spot);
+    width: 58px;
+  }
+
+  .scaledTableBoard .spot2 {
+    top: var(--table-top-spot-y);
+    width: var(--table-horizontal-spot-width);
+  }
+
+  .scaledTableBoard .spot3 {
+    left: var(--table-side-spot);
+    width: 58px;
+  }
+
+  .scaledTableBoard .spot0 .revealedHandRail,
+  .scaledTableBoard .spot2 .revealedHandRail {
+    flex-wrap: wrap;
+  }
+
+  .scaledTableBoard .revealedHandRail.side {
+    grid-template-columns: repeat(2, 22px);
+  }
+
+  .scaledTableBoard .revealedHandRail .miniTile {
+    width: 20px;
+    min-width: 20px;
+    height: 28px;
+  }
+}
+
+@media (max-width: 430px) {
+  .gameAppShell {
+    padding:
+      max(6px, env(safe-area-inset-top, 0px))
+      max(6px, env(safe-area-inset-right, 0px))
+      calc(6px + env(safe-area-inset-bottom, 0px))
+      max(6px, env(safe-area-inset-left, 0px));
+  }
+
+  .gameExperience {
+    min-height: calc(100dvh - 12px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px));
+    gap: 6px;
+  }
+
+  .gameHeader {
+    min-height: 52px;
+    padding: 6px;
+    gap: 8px;
+  }
+
+  .brandMark.compact {
+    width: 32px;
+    height: 32px;
+    border-radius: 8px;
+  }
+
+  .gameTitle {
+    gap: 8px;
+  }
+
+  .gameTitle h1 {
+    font-size: 15px;
+  }
+
+  .gameTitle p {
+    font-size: 11px;
+  }
+
+  .gameHeaderActions {
+    gap: 4px;
+  }
+
+  .iconButton {
+    width: 34px;
+    min-height: 34px;
+  }
+
+  .activeGameScene .boardStack {
+    grid-template-rows: minmax(clamp(400px, calc(100dvh - 250px), 600px), 1fr) auto auto;
+    gap: 6px;
+  }
+
+  .activeGameScene .gameBoard {
+    min-height: clamp(400px, calc(100dvh - 250px), 600px);
+  }
+
+  .activeGameScene .boardStack:has(.actionDock) {
+    grid-template-rows: minmax(400px, clamp(400px, calc(100dvh - 250px), 600px)) auto auto;
+  }
+
+  .actionDock {
+    min-height: 48px;
+    gap: 5px;
+  }
+
+  .actionButton {
+    min-width: 48px;
+    min-height: 40px;
+    padding: 0 10px;
+    font-size: 15px;
+  }
+
+  .actionButton.withPreview {
+    min-height: 58px;
+    padding: 5px 8px;
+  }
+
+  .handDock {
+    min-height: 88px;
+    grid-template-columns: 38px minmax(0, 1fr);
+    gap: 6px;
+    padding: 8px 6px calc(8px + env(safe-area-inset-bottom, 0px));
+  }
+
+  .handStatus {
+    min-height: 58px;
+    font-size: 12px;
+  }
+
+  .tileButton {
+    flex-basis: 35px;
+    width: 35px;
+    height: 55px;
+  }
+
+  .tileButton.drawn {
+    margin-left: 6px;
+  }
+
+  .scaledTableBoard {
+    --table-edge: 5px;
+    --table-badge-width: clamp(104px, 31vw, 116px);
+    --table-corner-row-offset: 52px;
+    --table-flower-x: calc(var(--table-edge) + var(--table-badge-width) + 6px);
+    --table-flower-y: var(--table-edge);
+    --table-side-spot: clamp(62px, 17vw, 76px);
+    --table-horizontal-spot-width: min(320px, 72%);
+    --table-top-wall-y: 66px;
+    --table-top-spot-y: 86px;
+    --table-bottom-spot-y: 68px;
+  }
+
+  .scaledTableBoard .playerBadge {
+    min-height: 42px;
+    grid-template-columns: 28px minmax(0, 1fr);
+    gap: 5px;
+    padding: 4px;
+  }
+
+  .scaledTableBoard .playerBadge .avatar {
+    width: 27px;
+    height: 27px;
+  }
+
+  .scaledTableBoard .playerBadge strong {
+    font-size: 11px;
+  }
+
+  .scaledTableBoard .playerBadge p {
+    font-size: 10px;
+  }
+
+  .scaledTableBoard .tableInfoPanel {
+    right: 124px;
+    bottom: 80px;
+    width: 132px;
+  }
+
+  .scaledTableBoard .playerBadge .turnChip {
+    min-width: 34px;
+    min-height: 18px;
+    padding: 0 4px;
+    font-size: 9px;
+  }
+
+  .scaledTableBoard .meldRail {
+    max-width: 104px;
+  }
+
+  .scaledTableBoard .flowerRail {
+    max-width: 92px;
+  }
+
+  .scaledTableBoard .flowerRail .miniTile,
+  .scaledTableBoard .meldRail .miniTile {
+    width: 18px;
+    min-width: 18px;
+    height: 25px;
+  }
+
+  .scaledTableBoard .meldRail .tileBacks span {
+    width: 18px;
+    height: 25px;
+  }
+
+  .scaledTableBoard .centerConsole {
+    width: 118px;
+    min-height: 0;
+    aspect-ratio: 1;
+    padding: 10px 7px 6px;
+    gap: 3px;
+  }
+
+  .scaledTableBoard .centerWallCount strong {
+    font-size: 19px;
+  }
+
+  .scaledTableBoard .lastDiscardTileSlot {
+    width: 24px;
+    height: 30px;
+  }
+
+  .scaledTableBoard .lastDiscardLabel {
+    min-height: 13px;
+    font-size: 9px;
+    line-height: 13px;
+  }
+
+  .scaledTableBoard .lastDiscard {
+    grid-template-rows: 30px 13px;
+    padding: 2px 5px;
+  }
+
+  .scaledTableBoard .lastDiscard .miniTile {
+    width: 22px;
+    min-width: 22px;
+    height: 30px;
+  }
+
+  .scaledTableBoard .centerCountdown {
+    grid-template-columns: 21px minmax(0, 1fr);
+    gap: 3px;
+    padding: 2px 4px;
+  }
+
+  .scaledTableBoard .centerCountdown strong {
+    width: 21px;
+    height: 21px;
+    font-size: 10px;
+  }
+
+  .scaledTableBoard .centerCountdown span {
+    font-size: 8px;
+  }
+}
+
+@media (max-height: 540px) and (orientation: landscape) {
+  .gameAppShell {
+    padding:
+      max(4px, env(safe-area-inset-top, 0px))
+      max(6px, env(safe-area-inset-right, 0px))
+      calc(4px + env(safe-area-inset-bottom, 0px))
+      max(6px, env(safe-area-inset-left, 0px));
+  }
+
+  .gameExperience {
+    min-height: calc(100dvh - 8px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px));
+    gap: 4px;
+  }
+
+  .gameHeader {
+    min-height: 42px;
+    padding: 4px 6px;
+  }
+
+  .brandMark.compact {
+    width: 28px;
+    height: 28px;
+    border-radius: 7px;
+  }
+
+  .gameTitle {
+    gap: 6px;
+  }
+
+  .gameTitle h1 {
+    font-size: 15px;
+  }
+
+  .gameTitle p {
+    display: none;
+  }
+
+  .iconButton {
+    width: 34px;
+    min-height: 34px;
+  }
+
+  .activeGameScene .boardStack {
+    grid-template-rows: minmax(clamp(190px, calc(100dvh - 188px), 300px), 1fr) auto auto;
+    gap: 4px;
+  }
+
+  .activeGameScene .gameBoard {
+    min-height: clamp(190px, calc(100dvh - 188px), 300px);
+  }
+
+  .activeGameScene .boardStack:has(.actionDock) {
+    grid-template-rows: minmax(190px, clamp(190px, calc(100dvh - 188px), 300px)) auto auto;
+  }
+
+  .actionDock {
+    min-height: 38px;
+    gap: 4px;
+  }
+
+  .actionButton {
+    min-width: 44px;
+    min-height: 34px;
+    padding: 0 8px;
+    font-size: 14px;
+  }
+
+  .actionButton.withPreview {
+    min-height: 42px;
+    padding: 3px 6px;
+  }
+
+  .actionTilePreview .miniTile {
+    width: 15px;
+    min-width: 15px;
+    height: 21px;
+  }
+
+  .handDock {
+    min-height: 64px;
+    grid-template-columns: 34px minmax(0, 1fr);
+    gap: 5px;
+    padding: 5px 6px calc(5px + env(safe-area-inset-bottom, 0px));
+  }
+
+  .handStatus {
+    min-height: 48px;
+    font-size: 11px;
+  }
+
+  .handTiles {
+    padding: 4px 2px 3px;
+    gap: 3px;
+  }
+
+  .tileButton {
+    flex-basis: 30px;
+    width: 30px;
+    height: 47px;
+    border-radius: 5px;
+  }
+
+  .tileButton.drawn {
+    margin-left: 5px;
+  }
+
+  .scaledTableBoard {
+    --table-edge: 4px;
+    --table-badge-width: 96px;
+    --table-corner-row-offset: 40px;
+    --table-flower-x: calc(var(--table-edge) + var(--table-badge-width) + 6px);
+    --table-flower-y: var(--table-edge);
+    --table-side-spot: 58px;
+    --table-horizontal-spot-width: min(360px, 62%);
+    --table-top-spot-y: 42px;
+    --table-bottom-spot-y: 42px;
+  }
+
+  .scaledTableBoard .wallRail {
+    display: none;
+  }
+
+  .scaledTableBoard .playerBadge {
+    min-height: 34px;
+    grid-template-columns: 24px minmax(0, 1fr);
+    gap: 4px;
+    padding: 4px;
+  }
+
+  .scaledTableBoard .playerBadge .avatar {
+    width: 23px;
+    height: 23px;
+  }
+
+  .scaledTableBoard .playerBadge strong {
+    font-size: 10px;
+  }
+
+  .scaledTableBoard .playerBadge p {
+    font-size: 9px;
+  }
+
+  .scaledTableBoard .playerBadge .turnChip {
+    grid-column: auto;
+    justify-self: end;
+    min-width: 28px;
+    min-height: 16px;
+    margin-top: 0;
+    padding: 0 4px;
+    font-size: 9px;
+  }
+
+  .scaledTableBoard .badge1 .playerBadge,
+  .scaledTableBoard .badge3 .playerBadge {
+    grid-template-columns: 24px minmax(0, 1fr);
+  }
+
+  .scaledTableBoard .tableInfoPanel {
+    right: 104px;
+    bottom: 50px;
+    width: 118px;
+    gap: 2px;
+    padding: 3px;
+  }
+
+  .scaledTableBoard .tableInfoPanel span,
+  .scaledTableBoard .tableInfoPanel strong {
+    min-height: 16px;
+    padding: 1px 3px;
+    font-size: 8px;
+  }
+
+  .scaledTableBoard .meldRail {
+    max-width: 108px;
+    gap: 2px;
+    padding: 2px;
+  }
+
+  .scaledTableBoard .flowerRail {
+    max-width: 86px;
+    gap: 2px;
+    padding: 2px;
+  }
+
+  .scaledTableBoard .flowerRail .miniTile,
+  .scaledTableBoard .meldRail .miniTile {
+    width: 17px;
+    min-width: 17px;
+    height: 24px;
+  }
+
+  .scaledTableBoard .meldRail .tileBacks span {
+    width: 17px;
+    height: 24px;
+  }
+
+  .scaledTableBoard .spot1,
+  .scaledTableBoard .spot3 {
+    width: 48px;
+  }
+
+  .scaledTableBoard .revealedHandRail .miniTile {
+    width: 17px;
+    min-width: 17px;
+    height: 24px;
+  }
+
+  .scaledTableBoard .revealedHandRail.side {
+    grid-template-columns: repeat(2, 18px);
+  }
+
+  .scaledTableBoard .river0 {
+    bottom: 17%;
+    max-width: 150px;
+  }
+
+  .scaledTableBoard .river2 {
+    top: 17%;
+    max-width: 150px;
+  }
+
+  .scaledTableBoard .river1 {
+    right: 25%;
+    width: 156px;
+  }
+
+  .scaledTableBoard .river3 {
+    left: 25%;
+    width: 156px;
+  }
+
+  .scaledTableBoard .riverLane .miniTile {
+    width: 18px;
+    min-width: 18px;
+    height: 25px;
+  }
+
+  .scaledTableBoard .centerConsole {
+    top: 52%;
+    width: 104px;
+    min-height: 0;
+    aspect-ratio: 1;
+    padding: 7px 6px 5px;
+    gap: 3px;
+  }
+
+  .scaledTableBoard .centerWallCount strong {
+    font-size: 16px;
+  }
+
+  .scaledTableBoard .centerWallCount span,
+  .scaledTableBoard .lastDiscardLabel {
+    font-size: 9px;
+  }
+
+  .scaledTableBoard .lastDiscardTileSlot {
+    width: 22px;
+    height: 28px;
+  }
+
+  .scaledTableBoard .lastDiscard .miniTile {
+    width: 20px;
+    min-width: 20px;
+    height: 28px;
+  }
+
+  .scaledTableBoard .lastDiscard {
+    grid-template-rows: 28px 12px;
+    padding: 2px 4px;
+  }
+
+  .scaledTableBoard .lastDiscardLabel {
+    min-height: 12px;
+    line-height: 12px;
+  }
+
+  .scaledTableBoard .centerCountdown {
+    grid-template-columns: 19px minmax(0, 1fr);
+    gap: 2px;
+    padding: 2px 3px;
+  }
+
+  .scaledTableBoard .centerCountdown strong {
+    width: 19px;
+    height: 19px;
+    font-size: 9px;
+  }
+
+  .scaledTableBoard .centerCountdown span {
+    font-size: 8px;
+  }
+
+  .scaledTableBoard .windMarker {
+    width: 25px;
+    height: 22px;
+    font-size: 10px;
+  }
+
+  .scaledTableBoard .markerTop {
+    top: -12px;
+  }
+
+  .scaledTableBoard .markerRight {
+    right: -12px;
+  }
+
+  .scaledTableBoard .markerBottom {
+    bottom: -12px;
+  }
+
+  .scaledTableBoard .markerLeft {
+    left: -12px;
+  }
+
+  .scaledTableBoard .centerPoints strong {
+    font-size: 15px;
+  }
+
+  .scaledTableBoard .turnCountdown {
+    min-width: 84px;
+    min-height: 30px;
+    padding: 3px 4px;
+  }
+
+  .scaledTableBoard .timerRing {
+    width: 24px;
+    height: 24px;
+  }
+
+  .settlementBackdrop {
+    padding:
+      max(6px, env(safe-area-inset-top, 0px))
+      max(8px, env(safe-area-inset-right, 0px))
+      max(6px, env(safe-area-inset-bottom, 0px))
+      max(8px, env(safe-area-inset-left, 0px));
+    place-items: stretch;
+  }
+
+  .settlementScene {
+    width: 100%;
+    height: calc(100dvh - max(6px, env(safe-area-inset-top, 0px)) - max(6px, env(safe-area-inset-bottom, 0px)));
+    min-height: 0;
+    max-height: none;
+    grid-template-columns: minmax(150px, 220px) minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr);
+    overflow: hidden;
+  }
+
+  .winnerShowcase {
+    min-height: 0;
+    padding: 10px;
+    gap: 8px;
+  }
+
+  .winnerAvatar {
+    width: 50px;
+    height: 50px;
+    font-size: 24px;
+    box-shadow: 0 4px 0 #8d682d;
+  }
+
+  .winnerShowcase h2 {
+    font-size: 18px;
+  }
+
+  .winnerShowcase p {
+    font-size: 11px;
+  }
+
+  .settlementBoard {
+    padding: 10px;
+    gap: 8px;
+    overflow: hidden;
+  }
+
+  .closeSettlement {
+    width: 32px;
+    height: 32px;
+    right: 8px;
+    top: 8px;
+  }
+
+  .settlementTiles {
+    min-height: 46px;
+    max-height: 74px;
+    padding-right: 38px;
+  }
+
+  .settlementTiles .tileButton {
+    flex-basis: 30px;
+    width: 30px;
+    height: 46px;
+  }
+
+  .settlementMeld {
+    min-height: 36px;
+    padding: 2px;
+  }
+
+  .settlementMeld .miniTile,
+  .settlementMeld .tileBacks span {
+    width: 17px;
+    min-width: 17px;
+    height: 24px;
+  }
+
+  .winningTileSummary {
+    min-height: 30px;
+  }
+
+  .fanDial {
+    width: 58px;
+    height: 58px;
+  }
+
+  .fanDial strong {
+    font-size: 23px;
+  }
+
+  .patternPill {
+    min-height: 22px;
+    padding: 3px 6px;
+    font-size: 10px;
+  }
+
+  .scoreboardRows {
+    gap: 4px;
+  }
+
+  .scoreRow {
+    min-height: 32px;
+    padding: 4px 6px;
+  }
+
+  .bigResult {
+    gap: 8px;
+  }
+
+  .bigResult span {
+    font-size: clamp(24px, 7vw, 40px);
+  }
+
+  .bigResult strong {
+    font-size: clamp(20px, 5vw, 30px);
+  }
+
+  .settlementActions {
+    gap: 8px;
+  }
+
+  .settlementActions .readyButton,
+  .settlementActions .secondaryButton {
+    min-height: 34px;
+    padding: 7px 10px;
+  }
+}

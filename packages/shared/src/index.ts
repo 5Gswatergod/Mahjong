@@ -292,6 +292,7 @@ export interface AdminSessionResponse {
   configured: boolean;
   authenticated: boolean;
   expiresAt?: number;
+  csrfToken?: string;
 }
 
 export type AdminRoomPhase = GamePhase | "seatDraw";
@@ -332,6 +333,7 @@ export interface AdminAuditEntry {
 
 export interface AdminDashboardResponse {
   generatedAt: number;
+  runtime?: { sessions: number; connections: number; rateLimitKeys: number; rejectedRequests: number; queuedEvents: number; lostEvents: number; writeFailures: number; degraded: boolean; queuedRooms?: number; eventLoopP95Ms?: number; rssBytes?: number; heapUsedBytes?: number };
   server: {
     startedAt: number;
     uptimeSeconds: number;
@@ -356,33 +358,41 @@ export interface AdminCloseRoomResponse {
   roomCode: string;
 }
 
+export interface SocketData { playerId: string; roomCode: string; role: SocketRole; seatIndex?: number; }
+
 export type SocketRole = "player" | "spectator";
 
 export type ConnectionRecoveredPayload =
   | { role: "player"; roomCode: string; seatIndex: number }
   | { role: "spectator"; roomCode: string };
 
+export interface ActionError { code: string; message: string; }
+export type ActionResult = { ok: true } | { ok: false; error: ActionError };
+export type ActionAck = (result: ActionResult) => void;
+
 export type ClientToServerEvents = {
-  "room.ready": (payload: { ready: boolean }) => void;
-  "room.addBot": (payload: { seatIndex: number }) => void;
-  "room.clearSeat": (payload: { seatIndex: number }) => void;
-  "room.leave": () => void;
-  "game.discard": (payload: { tileId: string }) => void;
-  "game.claim": (payload: { type: "chow" | "pong" | "kong" | "win" | "pass"; tileIds?: string[] }) => void;
-  "game.kong": (payload: { tileIds: string[]; meldId?: string }) => void;
-  "game.declareTing": () => void;
-  "game.declareRiichi": () => void;
-  "game.resync": () => void;
+  "room.ready": (payload: { ready: boolean }, ack?: ActionAck) => void;
+  "room.addBot": (payload: { seatIndex: number }, ack?: ActionAck) => void;
+  "room.clearSeat": (payload: { seatIndex: number }, ack?: ActionAck) => void;
+  "room.leave": (ack?: ActionAck) => void;
+  "game.discard": (payload: { tileId: string }, ack?: ActionAck) => void;
+  "game.claim": (payload: { type: "chow" | "pong" | "kong" | "win" | "pass"; tileIds?: string[] }, ack?: ActionAck) => void;
+  "game.kong": (payload: { tileIds: string[]; meldId?: string }, ack?: ActionAck) => void;
+  "game.declareTing": (ack?: ActionAck) => void;
+  "game.declareRiichi": (ack?: ActionAck) => void;
+  "game.resync": (ack?: ActionAck) => void;
 };
 
 export type ServerToClientEvents = {
+  "server.maintenance": (payload: { message: string }) => void;
+  "connection.replaced": (payload: { message: string }) => void;
   "room.snapshot": (snapshot: RoomSnapshot) => void;
   "room.closed": (payload: { message: string }) => void;
   "game.publicState": (state: GameState) => void;
   "game.privateState": (state: PrivatePlayerState) => void;
   "game.actionRequired": (actions: LegalAction[]) => void;
   "game.settlement": (result: ScoringResult) => void;
-  "game.error": (error: { message: string }) => void;
+  "game.error": (error: { code?: string; message: string }) => void;
   "connection.recovered": (payload: ConnectionRecoveredPayload) => void;
 };
 

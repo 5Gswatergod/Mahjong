@@ -51,7 +51,7 @@ codex-oracle-ghcr-deploy
 main
 ```
 
-Production 建議使用 `sha-<commit>`，不要依賴浮動的 `latest`。
+部署 workflow 要求 `sha-<40 字元 commit>`，且 checkout 必須與該映像同版。發布前執行 High／Critical 掃描並保留 SBOM／來源證明。
 
 如果 GHCR package 是 Private，VM pull image 前需要 `docker login ghcr.io`。最簡單是到 GitHub package settings 把 container package 改成 Public。
 
@@ -151,7 +151,7 @@ nano .env
 建議內容：
 
 ```env
-MAHJONG_IMAGE=ghcr.io/5gswatergod/mahjong:latest
+MAHJONG_IMAGE=ghcr.io/5gswatergod/mahjong:sha-<40-character-commit>
 
 APP_DOMAIN=mahjong.hydrava.cc
 WEB_ORIGIN=https://mahjong.hydrava.cc
@@ -165,7 +165,7 @@ POSTGRES_HOST=postgres
 POSTGRES_PORT=5432
 ```
 
-`ADMIN_PASSWORD` controls access to `/admin`; use a unique long random value and do not reuse the database password. `DATABASE_URL` is optional. Leave it unset when using the bundled Postgres service; the app builds the database connection from `POSTGRES_HOST`, `POSTGRES_PORT`, `POSTGRES_DB`, `POSTGRES_USER`, and `POSTGRES_PASSWORD`. Set `DATABASE_URL` only when pointing the app at an external database.
+`ADMIN_PASSWORD` controls access to `/admin`; use a unique long random value and do not reuse the database password. `DATABASE_URL` is optional. Leave it unset when using the bundled Postgres service; the app builds the database connection from `POSTGRES_HOST`, `POSTGRES_PORT`, `POSTGRES_DB`, `POSTGRES_USER`, and `POSTGRES_PASSWORD`. 外部資料庫需要另外檢查 TLS、路由及備份；目前自動部署設定檢查會拒絕 `DATABASE_URL`。
 
 產生密碼：
 
@@ -184,7 +184,8 @@ docker compose --env-file .env -f docker-compose.oracle.yml up -d
 
 ```bash
 docker compose --env-file .env -f docker-compose.oracle.yml ps
-curl http://127.0.0.1:4000/health
+curl --fail http://127.0.0.1:4000/health
+curl --fail http://127.0.0.1:4000/ready
 curl -I https://mahjong.hydrava.cc
 ```
 
@@ -224,7 +225,7 @@ ssh-keygen -lf deploy_known_hosts -E sha256
 1. Push 或 merge 到 GitHub。
 2. 等 `Publish Docker Image` 完成。
 3. 到 `Actions > Deploy Oracle VM > Run workflow`。
-4. `image_tag` 填 `sha-<commit>` 或 `latest`。
+4. `image_tag` 填 `sha-<40 字元 commit>`；不接受 `latest`。
 5. 第一次 workflow 若建立了 `.env` 後停止，SSH 到 VM 編輯 `/home/ubuntu/Mahjong/.env`，再重跑 workflow。
 
 ## 更新
@@ -236,7 +237,6 @@ cd /home/ubuntu/Mahjong
 git pull --ff-only
 docker compose --env-file .env -f docker-compose.oracle.yml pull
 docker compose --env-file .env -f docker-compose.oracle.yml up -d
-docker image prune -f
 ```
 
 部署指定 immutable image：
@@ -249,23 +249,9 @@ docker compose --env-file .env --env-file .deploy.env -f docker-compose.oracle.y
 
 ## 備份與還原
 
-備份 Postgres：
+在 Linux checkout 執行 `bash scripts/backup-postgres.sh`。腳本使用 custom-format archive、暫存檔、完整性清單驗證及 SHA-256；備份含遊戲資料，應加密另存主機外。先在全新資料庫演練還原並比對內容，再安排正式切換，不能直接覆蓋原庫。
 
-```bash
-mkdir -p backups
-docker compose --env-file .env -f docker-compose.oracle.yml exec -T postgres \
-  pg_dump -U mahjong -d mahjong > backups/mahjong-$(date +%F).sql
-```
-
-還原：
-
-```bash
-docker compose --env-file .env -f docker-compose.oracle.yml stop mahjong
-cat backups/mahjong-YYYY-MM-DD.sql | \
-  docker compose --env-file .env -f docker-compose.oracle.yml exec -T postgres \
-  psql -U mahjong -d mahjong
-docker compose --env-file .env -f docker-compose.oracle.yml start mahjong
-```
+事件保留預設只預覽，批次清理必須明確確認資料庫及近期備份，且不刪除管理稽核。完整指令、部署設定檢查、代理信任、監控與回滾步驟見 [優化操作文件](OPTIMIZATION_OPERATIONS.md)。正式主機及 Cloudflare 路徑驗收仍見 [剩餘事項](../REMAINING_WORK.md)。
 
 ## Troubleshooting
 

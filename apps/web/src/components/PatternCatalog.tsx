@@ -1,3 +1,4 @@
+import { useDialogFocus } from "../useDialogFocus";
 import type { GameMode } from "@taiwan-mahjong/shared";
 import { BookOpen, X } from "lucide-react";
 
@@ -161,10 +162,11 @@ const catalogs: Record<GameMode, PatternCatalogContent> = {
 };
 
 export function PatternCatalog({ mode, onClose }: { mode: GameMode; onClose: () => void }) {
+  const dialogRef = useDialogFocus(true, onClose);
   const catalog = catalogs[mode];
 
   return (
-    <div className="catalogBackdrop" role="dialog" aria-modal="true" aria-label={catalog.title}>
+    <div ref={dialogRef} className="catalogBackdrop" role="dialog" aria-modal="true" aria-label={catalog.title}>
       <section className="catalogPanel">
         <header className="catalogHeader">
           <div>

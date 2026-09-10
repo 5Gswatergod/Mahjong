@@ -1,0 +1,57 @@
+/* Shared interaction tokens and responsive controls; existing table artwork is retained. */
+:root { --control-target: 44px; --focus-ring: #ffd879; }
+:where(button, input, select, summary, a, [tabindex]):focus-visible { outline: 3px solid var(--focus-ring); outline-offset: 3px; }
+button { touch-action: manipulation; }
+button:disabled { cursor: not-allowed; }
+.pageLoading { padding: 32px; text-align: center; color: #f6e7bd; }
+.advancedSettings { border: 1px solid #726039; border-radius: 12px; background: #172a27; }
+.advancedSettings summary { min-height: var(--control-target); padding: 12px 16px; cursor: pointer; color: #f6e7bd; font-weight: 700; }
+.advancedSettings .roomSettingsPanel { border: 0; box-shadow: none; }
+.joinLabel { margin-top: 16px; color: #40514d; font-size: 14px; }
+.joinBox { margin-top: 8px; }
+.connectionStatus { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 24px; padding: 2px 12px; font-size: 12px; color: #b9e2cf; }
+.connectionStatus:not(.connected) { color: #ffe0a1; background: #452f16; border-radius: 8px; }
+.connectionStatus button { min-height: 44px; }
+.gameExperience { grid-template-rows: auto auto minmax(0, 1fr); }
+.discardConfirmation { grid-column: 1 / -1; display: flex; align-items: center; justify-content: space-between; gap: 12px; color: #f6e7bd; font-size: 12px; }
+.discardConfirmation .secondaryButton { min-width: 76px; min-height: 44px; }
+.handTiles { min-width: 0; overflow-x: auto; overflow-y: hidden; scrollbar-width: thin; padding-top: 12px; padding-bottom: 6px; scroll-padding-inline: 12px; overscroll-behavior-inline: contain; }
+.handTiles .tileButton { flex-shrink: 0; }
+.handTiles::-webkit-scrollbar { display: block; height: 5px; }
+.handTiles::-webkit-scrollbar-thumb { background: #8a815f; border-radius: 4px; }
+.iconButton, .smallIconButton, .actionButton, .readyButton, .primaryButton, .secondaryButton, .difficultyOption, .modeOption { min-height: var(--control-target); }
+input:not([type="range"]):not([type="checkbox"]), select { min-height: var(--control-target); }
+.smallIconButton { min-width: var(--control-target); }
+.iconButton { min-width: var(--control-target); }
+.adminFilters { display: flex; flex-wrap: wrap; align-items: end; gap: 16px; margin-bottom: 20px; }
+.adminFilters label { display: grid; gap: 8px; color: var(--admin-ink); }
+.adminFilters input, .adminFilters select { min-height: 44px; padding: 8px 12px; border: 1px solid #726039; border-radius: 8px; color: #172a27; background: #fffdf7; color-scheme: light; }
+.adminRuntime { display: flex; flex-wrap: wrap; gap: 12px 24px; padding: 16px; margin-top: 16px; border: 1px solid #726039; border-radius: 12px; color: var(--admin-ink); }
+@media (max-width: 860px) {
+  .gameHeader { flex-wrap: wrap; }
+  .gameHeaderActions { margin-left: auto; flex-wrap: wrap; }
+  .gameHeaderActions .iconButton { width: 44px; min-height: 44px; }
+  .handDock { min-height: 0; }
+  .handTiles { justify-content: flex-start; }
+  .handTiles .tileButton { width: 44px; flex-basis: 44px; height: 62px; }
+  .actionDock { flex-wrap: wrap; padding-bottom: max(6px, env(safe-area-inset-bottom, 0px)); }
+  .activeGameScene .boardStack { grid-template-rows: minmax(360px, 1fr) auto auto; }
+  .activeGameScene .gameBoard { min-height: 360px; }
+  .activeGameScene .boardStack:has(.actionDock) { grid-template-rows: minmax(360px, 1fr) auto auto; }
+  .adminFilters label { flex: 1 1 180px; min-width: 0; }
+  .adminFilters input, .adminFilters select { width: 100%; min-width: 0; }
+}
+@media (max-width: 560px) and (orientation: portrait) {
+  .scaledTableBoard .tableInfoPanel { display: none; }
+  .gameTitle { min-width: 0; }
+  .joinBox { display: grid; grid-template-columns: 1fr 1fr; }
+  .joinBox input { grid-column: 1 / -1; width: 100%; }
+}
+@media (max-height: 540px) and (orientation: landscape) {
+  .activeGameScene .gameBoard { min-height: 280px; }
+  .activeGameScene .boardStack, .activeGameScene .boardStack:has(.actionDock) { grid-template-rows: minmax(280px, 1fr) auto auto; }
+  .handTiles .tileButton { width: 44px; flex-basis: 44px; height: 54px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
+}

@@ -4,6 +4,7 @@ import { modeLabels, windLabels } from "../constants";
 import { formatPoints, seatStatusLabel } from "../utils/labels";
 
 export function SeatManager({
+  disabled = false,
   room,
   game,
   myPlayerId,
@@ -11,6 +12,7 @@ export function SeatManager({
   onAddBot,
   onClearSeat
 }: {
+  disabled?: boolean;
   room: RoomSnapshot;
   game: GameState | null;
   myPlayerId: string;
@@ -36,11 +38,11 @@ export function SeatManager({
                 <p>{seatStatusLabel(seat, room.hostPlayerId, myPlayerId)}</p>
               </div>
               {!seat.playerId && canManageSeats ? (
-                <button className="smallIconButton" onClick={() => onAddBot(seat.seatIndex)} title="補 AI">
+                <button disabled={disabled} className="smallIconButton" onClick={() => onAddBot(seat.seatIndex)} title="補 AI">
                   <Bot size={16} />
                 </button>
               ) : canClear ? (
-                <button className="smallIconButton danger" onClick={() => onClearSeat(seat.seatIndex)} title="釋出座位">
+                <button disabled={disabled} className="smallIconButton danger" onClick={() => onClearSeat(seat.seatIndex)} title="釋出座位">
                   <UserX size={16} />
                 </button>
               ) : (

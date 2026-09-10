@@ -4,9 +4,8 @@ on:
   workflow_dispatch:
     inputs:
       image_tag:
-        description: "Image tag to deploy, for example latest or sha-<40-character-commit>"
+        description: "Immutable image tag: sha-<40-character-commit>"
         required: true
-        default: latest
       app_dir:
         description: "Absolute app directory on the Oracle VM"
         required: true
@@ -27,10 +26,14 @@ jobs:
           echo "name=ghcr.io/${GITHUB_REPOSITORY,,}" >> "$GITHUB_OUTPUT"
 
       - name: Configure SSH
+        env:
+          DEPLOY_SSH_KEY: ${{ secrets.ORACLE_DEPLOY_SSH_KEY }}
+          DEPLOY_KNOWN_HOSTS: ${{ secrets.ORACLE_DEPLOY_KNOWN_HOSTS }}
         run: |
+          umask 077
           mkdir -p ~/.ssh
-          printf '%s\n' "${{ secrets.ORACLE_DEPLOY_SSH_KEY }}" > ~/.ssh/oracle_deploy_key
-          printf '%s\n' "${{ secrets.ORACLE_DEPLOY_KNOWN_HOSTS }}" > ~/.ssh/known_hosts
+          printf '%s\n' "$DEPLOY_SSH_KEY" > ~/.ssh/oracle_deploy_key
+          printf '%s\n' "$DEPLOY_KNOWN_HOSTS" > ~/.ssh/known_hosts
           chmod 600 ~/.ssh/oracle_deploy_key
 
       - name: Deploy
@@ -42,6 +45,9 @@ jobs:
           REPOSITORY: ${{ github.repository }}
           TARGET_REF: ${{ github.ref_name }}
         run: |
+          set -euo pipefail
+          [[ "$IMAGE_REF" =~ :sha-[0-9a-f]{40}$ ]] || { echo "Use an immutable SHA image tag."; exit 1; }
+          [[ "$APP_DIR" == /home/*/* && "$APP_DIR" != *..* ]] || { echo "Use a project directory under /home/<user>/."; exit 1; }
           if [ -z "$DEPLOY_HOST" ]; then
             echo "ORACLE_DEPLOY_HOST secret is empty."
             exit 1
@@ -62,7 +68,8 @@ jobs:
 
           echo "Deploying to ${DEPLOY_USER}@${DEPLOY_HOST}"
 
-          ssh "${ssh_args[@]}" "$remote" env APP_DIR="$APP_DIR" IMAGE_REF="$IMAGE_REF" REPOSITORY="$REPOSITORY" TARGET_REF="$TARGET_REF" bash -se <<'REMOTE'
+          printf -v remote_command 'env APP_DIR=%q IMAGE_REF=%q REPOSITORY=%q TARGET_REF=%q bash -se' "$APP_DIR" "$IMAGE_REF" "$REPOSITORY" "$TARGET_REF"
+          ssh "${ssh_args[@]}" "$remote" "$remote_command" <<'REMOTE'
           set -euo pipefail
 
           if ! command -v docker >/dev/null 2>&1; then
@@ -76,11 +83,18 @@ jobs:
           fi
 
           if [ ! -d "$APP_DIR/.git" ]; then
-            rm -rf "$APP_DIR"
+            if [ -e "$APP_DIR" ]; then
+              echo "Existing directory is not a checkout; refusing to overwrite it."
+              exit 1
+            fi
             git clone --branch "$TARGET_REF" "https://github.com/$REPOSITORY.git" "$APP_DIR"
           fi
 
           cd "$APP_DIR"
+          if [ -n "$(git status --porcelain --untracked-files=no)" ]; then
+            echo "Checkout has local tracked changes; resolve them before deploying."
+            exit 1
+          fi
           git fetch origin "$TARGET_REF"
           if git show-ref --verify --quiet "refs/heads/$TARGET_REF"; then
             git checkout "$TARGET_REF"
@@ -88,6 +102,15 @@ jobs:
             git checkout -b "$TARGET_REF" FETCH_HEAD
           fi
           git pull --ff-only origin "$TARGET_REF"
+          if [ -n "$(git status --porcelain --untracked-files=no)" ]; then
+            echo "Checkout has local tracked changes; resolve them before deploying."
+            exit 1
+          fi
+          expected_commit="${IMAGE_REF##*:sha-}"
+          if [ "$(git rev-parse HEAD)" != "$expected_commit" ]; then
+            echo "Selected image and checkout must refer to the same commit."
+            exit 1
+          fi
 
           if [ ! -f .env ]; then
             cp deploy/oracle.env.example .env
@@ -95,14 +118,12 @@ jobs:
             exit 1
           fi
 
+          umask 077
           printf 'MAHJONG_IMAGE=%s\n' "$IMAGE_REF" > .deploy.env
 
+          docker compose --env-file .env --env-file .deploy.env -f docker-compose.oracle.yml config --quiet
           docker compose --env-file .env --env-file .deploy.env -f docker-compose.oracle.yml pull
-          docker compose --env-file .env --env-file .deploy.env -f docker-compose.oracle.yml up -d
-          docker image prune -f
-
-          set -a
-          . ./.env
-          set +a
-          curl --retry 10 --retry-delay 3 --fail --silent --show-error "http://127.0.0.1:${HOST_PORT:-4000}/health"
+          docker compose --env-file .env --env-file .deploy.env -f docker-compose.oracle.yml config --format json | docker run --rm -i --network none "$IMAGE_REF" node scripts/check-deployment-config.mjs
+          docker compose --env-file .env --env-file .deploy.env -f docker-compose.oracle.yml up -d --wait --wait-timeout 90
+          docker compose --env-file .env --env-file .deploy.env -f docker-compose.oracle.yml exec -T mahjong node -e "Promise.all(['/health','/ready'].map(p=>fetch('http://127.0.0.1:4000'+p,{signal:AbortSignal.timeout(5000)}).then(r=>{if(!r.ok)throw Error(p+' failed')}))).catch(()=>process.exit(1))"
           REMOTE

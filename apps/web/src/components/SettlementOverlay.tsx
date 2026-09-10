@@ -1,3 +1,4 @@
+import { useDialogFocus } from "../useDialogFocus";
 import { Check, X } from "lucide-react";
 import type { GameState, PrivatePlayerState, ScoringResult } from "@taiwan-mahjong/shared";
 import { windFullLabels, windLabels } from "../constants";
@@ -21,6 +22,7 @@ export function SettlementOverlay({
   onReady: () => void;
   onClose: () => void;
 }) {
+  const dialogRef = useDialogFocus(true, onClose);
   const isDraw = result.winMode === "draw";
   const winner = typeof result.winnerSeat === "number" ? game?.players.find((player) => player.seatIndex === result.winnerSeat) : undefined;
   const isWinnerPerspective = !isDraw && privateState !== null && result.winnerSeat === privateState.seatIndex;
@@ -38,7 +40,7 @@ export function SettlementOverlay({
   const sourceSummary = buildWinSourceSummary(result, game);
 
   return (
-    <div className="settlementBackdrop" role="dialog" aria-modal="true" aria-label="結算">
+    <div ref={dialogRef} className="settlementBackdrop" role="dialog" aria-modal="true" aria-label="結算">
       <section className="settlementScene">
         <div className="winnerShowcase">
           <span className="winnerAvatar">{isDraw ? "流" : initials(winner?.name ?? "和")}</span>

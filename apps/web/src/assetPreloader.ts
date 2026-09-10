@@ -204,5 +204,6 @@ function loadImage(path: string, timeoutMs: number): Promise<void> {
 }
 
 function browserStorage(): AssetVersionStorage | undefined {
-  return typeof window === "undefined" ? undefined : window.localStorage;
+  try { return typeof window === "undefined" ? undefined : window.localStorage; }
+  catch { return undefined; }
 }

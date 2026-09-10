@@ -1,11 +1,14 @@
 import React from "react";
 import ReactDOM from "react-dom/client";
-import { App } from "./App.js";
+
 import { AssetInitializer } from "./components/AssetInitializer.js";
-import { AdminApp } from "./components/AdminApp.js";
+
 import { installPublicAssetStyles } from "./publicAssets.js";
 import { applyDocumentSeo } from "./seo.js";
 import "./styles.css";
+
+const App = React.lazy(() => import("./App.js").then((module) => ({ default: module.App })));
+const AdminApp = React.lazy(() => import("./components/AdminApp.js").then((module) => ({ default: module.AdminApp })));
 
 const isAdminPath = window.location.pathname === "/admin" || window.location.pathname.startsWith("/admin/");
 
@@ -15,6 +18,7 @@ window.addEventListener("popstate", () => applyDocumentSeo(window.location.pathn
 
 ReactDOM.createRoot(document.getElementById("root")!).render(
   <React.StrictMode>
+    <React.Suspense fallback={<div className="pageLoading" role="status">正在載入雀局…</div>}>
     {isAdminPath ? (
       <AdminApp />
     ) : (
@@ -22,5 +26,6 @@ ReactDOM.createRoot(document.getElementById("root")!).render(
         <App />
       </AssetInitializer>
     )}
+    </React.Suspense>
   </React.StrictMode>
 );

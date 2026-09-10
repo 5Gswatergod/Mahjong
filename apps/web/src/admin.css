@@ -1,7 +1,7 @@
 .adminGateShell,
 .adminShell {
   --admin-ink: #17211e;
-  --admin-muted: #6d756f;
+  --admin-muted: #59665e;
   --admin-line: #ded8ca;
   --admin-paper: #f7f3e9;
   --admin-card: #fffdf8;
@@ -55,7 +55,7 @@
 .adminGateBrand span,
 .adminSectionHeading span,
 .adminConfirmDialog > div:nth-child(2) > span {
-  color: #9b722e;
+  color: #835e23;
   font-size: 11px;
   font-weight: 900;
   letter-spacing: 0.14em;
@@ -494,7 +494,7 @@
 }
 
 .adminMetricCard p {
-  color: #7c827d;
+  color: var(--admin-muted);
   font-size: 11px;
 }
 
@@ -521,10 +521,10 @@
 .adminServerStrip > div:first-child { padding-left: 0; }
 .adminServerStrip > div:last-child { padding-right: 0; border-right: 0; }
 .adminServerStrip svg { grid-row: 1 / span 2; color: #84765a; }
-.adminServerStrip span { color: #817d74; font-size: 10px; font-weight: 800; }
+.adminServerStrip span { color: #666056; font-size: 10px; font-weight: 800; }
 .adminServerStrip strong { overflow: hidden; font-size: 12px; text-overflow: ellipsis; white-space: nowrap; }
 .adminServerStrip strong.healthy { color: #267461; }
-.adminServerStrip strong.warning { color: #96692c; }
+.adminServerStrip strong.warning { color: #805621; }
 .adminServerStrip strong svg { display: inline; margin-right: 3px; color: currentColor; vertical-align: -1px; }
 
 .adminRoomList {
@@ -585,7 +585,7 @@
 .adminRoomCode span:not(.adminPhaseDot),
 .adminRoomFact span {
   overflow: hidden;
-  color: #85877f;
+  color: var(--admin-muted);
   font-size: 10px;
   font-weight: 800;
   text-overflow: ellipsis;
@@ -682,7 +682,7 @@
 }
 
 .adminSeat strong { font-size: 12px; }
-.adminSeat > div span { color: #83857d; font-size: 10px; font-weight: 700; }
+.adminSeat > div span { color: var(--admin-muted); font-size: 10px; font-weight: 700; }
 .adminSeat b { color: #8c6b2e; font-size: 11px; }
 
 .adminRoomMeta,
@@ -694,7 +694,7 @@
 
 .adminRoomMeta {
   flex-wrap: wrap;
-  color: #7b7e77;
+  color: var(--admin-muted);
   font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
   font-size: 10px;
 }
@@ -709,7 +709,7 @@
 }
 
 .adminRoomDetailActions > span {
-  color: #7e817a;
+  color: var(--admin-muted);
   font-size: 11px;
   font-weight: 800;
 }
@@ -763,8 +763,8 @@
 .adminAuditList > div:last-child { border-bottom: 0; }
 .adminAuditIcon { width: 37px; height: 37px; display: grid; place-items: center; color: #8f3e37; background: #f8e9e5; border-radius: 8px; }
 .adminAuditList strong { font-size: 12px; }
-.adminAuditList p { margin-top: 3px; color: #777e79; font-size: 11px; }
-.adminAuditList time { color: #83867f; font-size: 10px; font-weight: 800; }
+.adminAuditList p { margin-top: 3px; color: var(--admin-muted); font-size: 11px; }
+.adminAuditList time { color: var(--admin-muted); font-size: 10px; font-weight: 800; }
 
 .adminModalBackdrop {
   position: fixed;

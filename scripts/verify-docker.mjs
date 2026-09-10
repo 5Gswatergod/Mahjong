@@ -1,0 +1,52 @@
+import assert from "node:assert/strict";
+import { execFile } from "node:child_process";
+import { promisify } from "node:util";
+import { writeFile } from "node:fs/promises";
+import { io } from "socket.io-client";
+const exec = promisify(execFile);
+const name = "mahjong-runtime-validation";
+const image = "mahjong:optimization-check";
+const docker = async (...args) => (await exec("docker", args)).stdout.trim();
+await docker("run", "-d", "--name", name, "--read-only", "--cap-drop=ALL", "--security-opt=no-new-privileges:true", "--health-interval=2s", "-e", "WEB_ORIGIN=http://127.0.0.1:4000", "-p", "127.0.0.1::4000", image);
+const report = { timestamp: new Date().toISOString(), image };
+let socket;
+try {
+  let info;
+  for (let attempt = 0; attempt < 60; attempt++) {
+    info = JSON.parse(await docker("inspect", name))[0];
+    if (info.State.Health.Status === "healthy") break;
+    await new Promise((resolve) => setTimeout(resolve, 500));
+  }
+  report.healthStatus = info.State.Health.Status;
+  assert.equal(report.healthStatus, "healthy");
+  report.imageId = info.Image;
+  report.user = info.Config.User;
+  report.readOnly = info.HostConfig.ReadonlyRootfs;
+  report.uid = Number(await docker("exec", name, "id", "-u"));
+  assert.notEqual(report.uid, 0);
+  const url = `http://127.0.0.1:${info.NetworkSettings.Ports["4000/tcp"][0].HostPort}`;
+  report.readinessStatus = (await fetch(`${url}/ready`)).status;
+  assert.equal(report.readinessStatus, 200);
+  const response = await fetch(url);
+  assert.equal(response.status, 200);
+  assert(response.headers.get("content-security-policy").includes("frame-ancestors 'none'"));
+  const post = async (path, token) => (await fetch(`${url}${path}`, { method: "POST", headers: { "content-type": "application/json", ...(token ? { authorization: `Bearer ${token}` } : {}) }, body: "{}" })).json();
+  const guest = await post("/api/auth/guest");
+  const room = await post("/api/rooms", guest.token);
+  socket = io(url, { transports: ["websocket"], reconnection: false, auth: { token: guest.token, roomCode: room.code } });
+  await new Promise((resolve, reject) => { socket.once("connect", resolve); socket.once("connect_error", reject); });
+  let maintenance = false;
+  socket.once("server.maintenance", () => { maintenance = true; });
+  const started = Date.now();
+  await docker("stop", "--time", "10", name);
+  report.shutdownMs = Date.now() - started;
+  info = JSON.parse(await docker("inspect", name))[0];
+  report.exitCode = info.State.ExitCode;
+  report.maintenanceNotification = maintenance;
+  assert.equal(report.exitCode, 0);
+  assert(maintenance);
+  assert(report.shutdownMs < 10_000);
+  report.passed = true;
+} finally { socket?.disconnect(); await docker("rm", "-f", name); }
+await writeFile("docs/docker-verification.json", JSON.stringify(report, null, 2));
+console.log(report);

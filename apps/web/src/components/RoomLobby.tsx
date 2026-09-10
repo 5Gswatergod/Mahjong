@@ -1,3 +1,4 @@
+import { useServerClock } from "../useServerClock";
 import { type ReactNode } from "react";
 import { Check, Clock, Eye, Sparkles } from "lucide-react";
 import type { GameState, RoomSnapshot } from "@taiwan-mahjong/shared";
@@ -19,8 +20,9 @@ export function RoomLobby({
   onAddBot,
   onClearSeat,
   identityControl,
-  serverNow,
-  latencyMs
+  clockOffsetMs,
+  latencyMs,
+  disabled = false
 }: {
   room: RoomSnapshot;
   game: GameState | null;
@@ -33,12 +35,13 @@ export function RoomLobby({
   onAddBot: (seatIndex: number) => void;
   onClearSeat: (seatIndex: number) => void;
   identityControl?: ReactNode;
-  serverNow: number;
+  clockOffsetMs: number;
   latencyMs: number | null;
+  disabled?: boolean;
 }) {
   const occupiedSeats = room.seats.filter((seat) => seat.playerId).length;
   const isDrawingSeats = Boolean(room.seatDraw);
-  const canReady = !isSpectator && !isDrawingSeats && (!game || game.phase === "settled" || game.phase === "draw");
+  const canReady = !disabled && !isSpectator && !isDrawingSeats && (!game || game.phase === "settled" || game.phase === "draw");
   const readyText = isDrawingSeats ? "抓位中" : mySeatReady ? "取消準備" : game?.phase === "settled" || game?.phase === "draw" ? "準備下一局" : "準備入桌";
 
   return (
@@ -50,6 +53,7 @@ export function RoomLobby({
           game={game}
           myPlayerId={myPlayerId}
           canManageSeats={canManageSeats}
+          disabled={disabled}
           onAddBot={onAddBot}
           onClearSeat={onClearSeat}
         />
@@ -64,10 +68,10 @@ export function RoomLobby({
           ownSeatIndex={mySeatIndex}
           privateMelds={[]}
           myTurn={false}
-          serverNow={serverNow}
+          clockOffsetMs={clockOffsetMs}
           latencyMs={latencyMs}
         />
-        {room.seatDraw ? <SeatDrawCeremony room={room} serverNow={serverNow} /> : null}
+        {room.seatDraw ? <SeatDrawCeremony room={room} clockOffsetMs={clockOffsetMs} /> : null}
         <div className="lobbyReadyBar">
           {isSpectator ? (
             <div className="spectatorLobbyState">
@@ -98,7 +102,8 @@ export function RoomLobby({
   );
 }
 
-function SeatDrawCeremony({ room, serverNow }: { room: RoomSnapshot; serverNow: number }) {
+function SeatDrawCeremony({ room, clockOffsetMs }: { room: RoomSnapshot; clockOffsetMs: number }) {
+  const serverNow = useServerClock(clockOffsetMs);
   const draw = room.seatDraw;
   if (!draw) return null;
 

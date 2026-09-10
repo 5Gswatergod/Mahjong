@@ -1,3 +1,4 @@
+import { useDialogFocus } from "../useDialogFocus";
 import { type FormEvent, useCallback, useEffect, useMemo, useState } from "react";
 import type { AdminDashboardResponse, AdminRoomPhase, AdminRoomSummary, Wind } from "@taiwan-mahjong/shared";
 import {
@@ -61,6 +62,10 @@ export function AdminApp() {
   const [busy, setBusy] = useState(false);
   const [refreshing, setRefreshing] = useState(false);
   const [error, setError] = useState("");
+  const [roomQuery, setRoomQuery] = useState("");
+  const [phaseFilter, setPhaseFilter] = useState("all");
+  const dialogRef = useDialogFocus<HTMLFormElement>(Boolean(closeTarget), () => { if (!busy) setCloseTarget(null); });
+  const filteredRooms = dashboard?.rooms.filter((room) => (phaseFilter === "all" || room.phase === phaseFilter) && `${room.code} ${room.seats.map((seat) => seat.name ?? "").join(" ")}`.toLowerCase().includes(roomQuery.trim().toLowerCase())) ?? [];
 
   const loadDashboard = useCallback(async (showRefresh = false) => {
     if (showRefresh) setRefreshing(true);
@@ -134,11 +139,9 @@ export function AdminApp() {
     setBusy(true);
     try {
       await logoutAdmin();
-    } finally {
-      setDashboard(null);
-      setAuthState("signedOut");
-      setBusy(false);
-    }
+    } catch (caught) { setError(caught instanceof Error ? caught.message : "登出失敗，請稍後再試。"); return; }
+    finally { setBusy(false); }
+    setDashboard(null); setAuthState("signedOut");
   }, []);
 
   const confirmCloseRoom = useCallback(
@@ -317,6 +320,11 @@ export function AdminApp() {
                 <MetricCard icon={<Bot />} label="AI 玩家" value={dashboard.totals.bots} detail="所有房間合計" tone="blue" />
                 <MetricCard icon={<Eye />} label="觀戰連線" value={dashboard.totals.spectators} detail="目前線上觀戰者" tone="rose" />
               </div>
+              {dashboard.runtime && <div className="adminRuntime" role="status">
+                <strong>{dashboard.runtime.degraded ? "事件紀錄降級：正在重試，牌局仍可繼續" : "事件寫入正常"}</strong>
+                <span>等待寫入 {dashboard.runtime.queuedEvents} · 遺失事件 {dashboard.runtime.lostEvents} · 寫入失敗 {dashboard.runtime.writeFailures}</span>
+                <span>工作階段 {dashboard.runtime.sessions} · 連線 {dashboard.runtime.connections} · 已限流 {dashboard.runtime.rejectedRequests}</span>
+              </div>}
               <div className="adminServerStrip">
                 <div>
                   <Server size={20} />
@@ -351,15 +359,20 @@ export function AdminApp() {
                 </div>
                 <p>只顯示公開對局資訊，不讀取玩家手牌。</p>
               </div>
-              {dashboard.rooms.length === 0 ? (
+              <div className="adminFilters">
+                <label>搜尋房號或玩家<input value={roomQuery} onChange={(event) => setRoomQuery(event.target.value)} placeholder="輸入房號或暱稱" /></label>
+                <label>房間狀態<select value={phaseFilter} onChange={(event) => setPhaseFilter(event.target.value)}><option value="all">全部狀態</option>{Object.entries(phaseLabels).map(([value, label]) => <option key={value} value={value}>{label}</option>)}</select></label>
+                <span role="status">{filteredRooms.length} 個房間</span>
+              </div>
+              {filteredRooms.length === 0 ? (
                 <div className="adminEmptyState">
                   <Gamepad2 size={30} />
-                  <strong>目前沒有房間</strong>
+                  <strong>{dashboard.rooms.length ? "沒有符合條件的房間" : "目前沒有房間"}</strong>
                   <p>有玩家建立牌局後，會自動顯示在這裡。</p>
                 </div>
               ) : (
                 <div className="adminRoomList">
-                  {dashboard.rooms.map((room) => (
+                  {filteredRooms.map((room) => (
                     <RoomCard
                       key={room.code}
                       room={room}
@@ -410,7 +423,7 @@ export function AdminApp() {
 
       {closeTarget && (
         <div className="adminModalBackdrop" role="presentation" onMouseDown={() => !busy && setCloseTarget(null)}>
-          <form className="adminConfirmDialog" role="dialog" aria-modal="true" aria-labelledby="close-room-title" onSubmit={confirmCloseRoom} onMouseDown={(event) => event.stopPropagation()}>
+          <form ref={dialogRef} className="adminConfirmDialog" role="dialog" aria-modal="true" aria-labelledby="close-room-title" onSubmit={confirmCloseRoom} onMouseDown={(event) => event.stopPropagation()}>
             <div className="adminDangerIcon"><DoorClosed size={24} /></div>
             <div>
               <span>高影響操作</span>
@@ -418,7 +431,7 @@ export function AdminApp() {
               <p>所有玩家與觀戰者會立即斷線，這個房間無法復原。</p>
             </div>
             <label htmlFor="close-reason">原因（選填，會通知房內玩家）</label>
-            <input id="close-reason" maxLength={120} value={closeReason} onChange={(event) => setCloseReason(event.target.value)} placeholder="例如：牌局卡住、測試房間、異常使用" autoFocus />
+            <input id="close-reason" maxLength={120} value={closeReason} onChange={(event) => setCloseReason(event.target.value)} placeholder="例如：牌局卡住、測試房間、異常使用" />
             <div className="adminDialogActions">
               <button type="button" onClick={() => setCloseTarget(null)} disabled={busy}>取消</button>
               <button className="danger" type="submit" disabled={busy}>
@@ -484,7 +497,7 @@ function RoomCard({ room, now, expanded, onToggle, onClose }: { room: AdminRoomS
           </div>
           <div className="adminRoomDetailActions">
             <span>{occupiedSeats.length === 0 ? "空房間" : `${occupiedSeats.length} 個已使用座位`}</span>
-            <button type="button" onClick={onClose}><DoorClosed size={17} /> 關閉房間</button>
+            <button type="button" onClick={(event) => { event.currentTarget.focus(); onClose(); }}><DoorClosed size={17} /> 關閉房間</button>
           </div>
         </div>
       )}

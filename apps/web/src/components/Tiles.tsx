@@ -42,7 +42,7 @@ export function TileButton({
     .join(" ");
 
   return (
-    <button className={className} disabled={disabled} onClick={onClick} title={tile.label} aria-label={tile.label}>
+    <button className={className} disabled={disabled} onClick={onClick} title={tile.label} aria-label={tile.label} aria-pressed={Boolean(selected)}>
       <TileFace tile={tile} imagePath={imagePath} />
     </button>
   );
@@ -53,7 +53,7 @@ export function MiniTile({ tile, flower }: { tile: Tile; flower?: boolean }) {
   const className = ["miniTile", flower ? "flower" : "", tile.red ? "redFive" : ""].filter(Boolean).join(" ");
 
   return (
-    <span className={className} title={tile.label} aria-label={tile.label}>
+    <span className={className} role="img" title={tile.label} aria-label={tile.label}>
       <TileFace tile={tile} imagePath={imagePath} />
     </span>
   );
@@ -65,7 +65,7 @@ export function MeldTiles({ meld, revealConcealed }: { meld: Meld; revealConceal
   if (meld.concealed || meld.type === "concealedKong") {
     if (revealConcealed === "all" && meld.tiles.length > 0) {
       return (
-        <span className="concealedMeld revealed" aria-label={`暗槓 ${meld.tiles[0]?.label ?? ""}`.trim()}>
+        <span className="concealedMeld revealed" role="group" aria-label={`暗槓 ${meld.tiles[0]?.label ?? ""}`.trim()}>
           {meld.tiles.map((tile) => (
             <MiniTile key={`${meld.id}-${tile.id}`} tile={tile} />
           ))}
@@ -75,7 +75,7 @@ export function MeldTiles({ meld, revealConcealed }: { meld: Meld; revealConceal
 
     if (revealConcealed && meld.tiles[0]) {
       return (
-        <span className="concealedMeld revealed" aria-label={`暗槓 ${meld.tiles[0].label}`}>
+        <span className="concealedMeld revealed" role="group" aria-label={`暗槓 ${meld.tiles[0].label}`}>
           <TileBacks count={1} />
           <MiniTile tile={meld.tiles[0]} />
           <TileBacks count={2} />
@@ -84,7 +84,7 @@ export function MeldTiles({ meld, revealConcealed }: { meld: Meld; revealConceal
     }
 
     return (
-      <span className="concealedMeld" aria-label="暗槓">
+      <span className="concealedMeld" role="img" aria-label="暗槓">
         <TileBacks count={meld.tiles.length} />
       </span>
     );

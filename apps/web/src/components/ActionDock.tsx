@@ -4,11 +4,13 @@ import { actionButtonLabel } from "../utils/labels";
 import { MiniTile } from "./Tiles";
 
 export function ActionDock({
+  disabled = false,
   actions,
   hand,
   claimDiscard,
   onAction
 }: {
+  disabled?: boolean;
   actions: LegalAction[];
   hand: Tile[];
   claimDiscard: Tile | undefined;
@@ -30,6 +32,7 @@ export function ActionDock({
             ]
               .filter(Boolean)
               .join(" ")}
+            disabled={disabled}
             onClick={() => onAction(action)}
             title={action.description ?? actionButtonLabel(action)}
           >

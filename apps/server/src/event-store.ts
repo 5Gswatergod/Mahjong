@@ -11,11 +11,15 @@ export interface PersistedEvent {
 
 export interface EventStore {
   init(): Promise<void>;
+  close?(): Promise<void>;
+  isHealthy?(): boolean;
+  checkHealth?(): Promise<void>;
   append(event: PersistedEvent): Promise<void>;
 }
 
 export class MemoryEventStore implements EventStore {
   readonly events: PersistedEvent[] = [];
+  constructor(private readonly capacity = 10_000) {}
 
   async init(): Promise<void> {
     return Promise.resolve();
@@ -23,15 +27,26 @@ export class MemoryEventStore implements EventStore {
 
   async append(event: PersistedEvent): Promise<void> {
     this.events.push(event);
+    if (this.events.length > this.capacity) this.events.splice(0, this.events.length - this.capacity);
   }
 }
 
 export class PgEventStore implements EventStore {
   private readonly pool: Pool;
+  private healthy = true;
 
   constructor(connection: string | PoolConfig) {
-    this.pool = typeof connection === "string" ? new Pool({ connectionString: connection }) : new Pool(connection);
+    this.pool = typeof connection === "string" ? new Pool({ connectionString: connection, connectionTimeoutMillis: 1500, query_timeout: 1500, statement_timeout: 1500 }) : new Pool({ ...connection, connectionTimeoutMillis: 1500, query_timeout: 1500, statement_timeout: 1500 });
+    this.pool.on("error", () => { this.healthy = false; });
   }
+
+  isHealthy(): boolean { return this.healthy; }
+  async checkHealth(): Promise<void> {
+    try { await this.pool.query("select 1"); this.healthy = true; }
+    catch { this.healthy = false; }
+  }
+
+  async close(): Promise<void> { await this.pool.end(); }
 
   async init(): Promise<void> {
     await this.pool.query(`
@@ -47,10 +62,11 @@ export class PgEventStore implements EventStore {
   }
 
   async append(event: PersistedEvent): Promise<void> {
-    await this.pool.query(
-      "insert into mahjong_events (id, room_code, type, payload, created_at) values ($1, $2, $3, $4, to_timestamp($5 / 1000.0))",
+    try { await this.pool.query(
+      "insert into mahjong_events (id, room_code, type, payload, created_at) values ($1, $2, $3, $4, to_timestamp($5 / 1000.0)) on conflict (id) do nothing",
       [event.id, event.roomCode, event.type, JSON.stringify(event.payload), event.createdAt]
-    );
+    ); this.healthy = true; }
+    catch (error) { this.healthy = false; throw error; }
   }
 }
 

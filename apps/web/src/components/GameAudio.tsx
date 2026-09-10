@@ -1,3 +1,4 @@
+import { useDialogFocus } from "../useDialogFocus";
 import { useEffect, useMemo, useRef } from "react";
 import { Volume1, Volume2, VolumeX, X } from "lucide-react";
 import type { MusicTrack } from "../musicAssets";
@@ -10,7 +11,8 @@ export function readStoredMusicVolume(): number {
     return 0.55;
   }
 
-  const stored = window.localStorage.getItem(musicVolumeStorageKey);
+  let stored: string | null = null;
+  try { stored = window.localStorage.getItem(musicVolumeStorageKey); } catch { return 0.55; }
   if (stored === null) {
     return 0.55;
   }
@@ -23,7 +25,7 @@ export function AudioSettingsButton({ volume, onClick }: { volume: number; onCli
   const Icon = volume <= 0 ? VolumeX : volume < 0.5 ? Volume1 : Volume2;
 
   return (
-    <button className="iconButton" type="button" onClick={onClick} title="音樂音量">
+    <button className="iconButton" type="button" onClick={(event) => { event.currentTarget.focus(); onClick(); }} title="音樂音量">
       <Icon size={18} />
     </button>
   );
@@ -38,11 +40,12 @@ export function AudioSettings({
   onVolumeChange: (volume: number) => void;
   onClose: () => void;
 }) {
+  const dialogRef = useDialogFocus(true, onClose);
   const percent = Math.round(volume * 100);
   const Icon = volume <= 0 ? VolumeX : volume < 0.5 ? Volume1 : Volume2;
 
   return (
-    <div className="audioBackdrop" role="dialog" aria-modal="true" aria-label="音樂音量">
+    <div ref={dialogRef} className="audioBackdrop" role="dialog" aria-modal="true" aria-label="音樂音量">
       <section className="audioPanel">
         <header className="audioHeader">
           <div>
@@ -56,7 +59,7 @@ export function AudioSettings({
             <X size={18} />
           </button>
         </header>
-        <div className="audioControl" aria-label="音樂音量">
+        <div className="audioControl" role="group" aria-label="音樂音量">
           <Icon size={22} />
           <input
             type="range"
@@ -86,7 +89,7 @@ export function MusicDirector({ track, volume }: { track: MusicTrack | null; vol
 
   useEffect(() => {
     targetVolumeRef.current = safeVolume;
-    window.localStorage.setItem(musicVolumeStorageKey, String(safeVolume));
+    try { window.localStorage.setItem(musicVolumeStorageKey, String(safeVolume)); } catch { /* Volume remains usable for this visit. */ }
   }, [safeVolume]);
 
   useEffect(() => {

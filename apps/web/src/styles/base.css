@@ -1,0 +1,853 @@
+:root {
+  --game-table-background-image: none;
+  color: #f7f1df;
+  background: #090c16;
+  font-family:
+    Inter, "Noto Sans TC", "Microsoft JhengHei", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-width: 320px;
+  min-height: 100vh;
+  min-height: 100dvh;
+  overflow-x: hidden;
+}
+
+button,
+input {
+  font: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+button:disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+
+.appShell {
+  min-height: 100vh;
+  min-height: 100dvh;
+  color: #f7f1df;
+}
+
+.assetInitShell {
+  min-height: 100vh;
+  min-height: 100dvh;
+  padding: 18px;
+  display: grid;
+  place-items: center;
+  color: #f7f1df;
+  background:
+    linear-gradient(120deg, rgba(7, 10, 18, 0.9), rgba(24, 43, 55, 0.78)),
+    var(--game-table-background-image) center / cover fixed;
+}
+
+.assetInitPanel {
+  width: min(420px, 100%);
+  padding: 20px;
+  display: grid;
+  justify-items: center;
+  gap: 14px;
+  text-align: center;
+  background: rgba(8, 13, 24, 0.82);
+  border: 1px solid rgba(233, 198, 114, 0.28);
+  border-radius: 8px;
+  box-shadow: 0 22px 64px rgba(0, 0, 0, 0.36);
+  backdrop-filter: blur(14px);
+}
+
+.assetInitCopy {
+  display: grid;
+  gap: 5px;
+}
+
+.assetInitCopy h1,
+.assetInitCopy p {
+  margin: 0;
+}
+
+.assetInitCopy h1 {
+  font-size: 22px;
+  line-height: 1.15;
+}
+
+.assetInitCopy p {
+  color: #c7d0d8;
+  font-size: 13px;
+  font-weight: 900;
+}
+
+.assetInitProgress {
+  width: 100%;
+  height: 10px;
+  overflow: hidden;
+  background: rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(255, 232, 178, 0.16);
+  border-radius: 999px;
+}
+
+.assetInitProgress span {
+  height: 100%;
+  display: block;
+  background: linear-gradient(90deg, #2da879, #f4d887);
+  transition: width 0.18s ease;
+}
+
+.assetInitPanel > strong {
+  color: #f4d887;
+  font-size: 18px;
+}
+
+.assetWarning {
+  position: fixed;
+  right: 16px;
+  bottom: 16px;
+  z-index: 90;
+  width: min(330px, calc(100vw - 32px));
+  padding: 10px 10px 10px 12px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: #fff7df;
+  background: rgba(7, 10, 18, 0.86);
+  border: 1px solid rgba(244, 216, 135, 0.34);
+  border-radius: 8px;
+  box-shadow: 0 16px 44px rgba(0, 0, 0, 0.34);
+  backdrop-filter: blur(12px);
+  animation: assetWarningIn 0.18s ease-out;
+}
+
+.assetWarning span {
+  min-width: 0;
+  flex: 1;
+  font-size: 13px;
+  font-weight: 900;
+  line-height: 1.35;
+}
+
+.assetWarningButton {
+  min-height: 34px;
+  padding: 0 10px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: #17332e;
+  background: linear-gradient(180deg, #f3de9b, #d4a647);
+  border: 0;
+  border-radius: 8px;
+  font-weight: 900;
+  white-space: nowrap;
+}
+
+.assetWarningButton:disabled {
+  opacity: 0.72;
+  cursor: progress;
+}
+
+.assetWarningClose {
+  width: 34px;
+  height: 34px;
+  flex: 0 0 auto;
+  display: inline-grid;
+  place-items: center;
+  color: #fff7df;
+  background: rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(255, 232, 178, 0.18);
+  border-radius: 8px;
+}
+
+@keyframes assetWarningIn {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.lobbyAppShell {
+  padding: 18px;
+  display: grid;
+  place-items: center;
+  background:
+    linear-gradient(120deg, rgba(6, 9, 18, 0.82), rgba(20, 33, 48, 0.68)),
+    var(--game-table-background-image) center / cover fixed;
+}
+
+.landingContent {
+  width: min(1080px, 100%);
+  display: grid;
+  grid-template-columns: minmax(0, 620px) minmax(300px, 1fr);
+  align-items: start;
+  gap: 18px;
+}
+
+.seoOverview {
+  padding: 20px;
+  display: grid;
+  gap: 18px;
+  color: #f7f1df;
+  background: rgba(7, 17, 27, 0.84);
+  border: 1px solid rgba(244, 216, 135, 0.28);
+  border-radius: 8px;
+  box-shadow: 0 28px 80px rgba(0, 0, 0, 0.32);
+  backdrop-filter: blur(12px);
+}
+
+.seoOverviewIntro {
+  display: grid;
+  gap: 7px;
+}
+
+.seoOverviewIntro span {
+  color: #f4d887;
+  font-size: 12px;
+  font-weight: 900;
+  letter-spacing: 0.08em;
+}
+
+.seoOverview h2,
+.seoOverview p,
+.seoOverview dl,
+.seoOverview dt,
+.seoOverview dd {
+  margin: 0;
+}
+
+.seoOverview h2 {
+  font-size: 23px;
+  line-height: 1.25;
+}
+
+.seoOverview p,
+.seoOverview dd {
+  color: #c9d1d7;
+  font-size: 14px;
+  line-height: 1.55;
+}
+
+.seoFaq {
+  display: grid;
+  gap: 12px;
+}
+
+.seoFaq > div {
+  padding-top: 12px;
+  display: grid;
+  gap: 4px;
+  border-top: 1px solid rgba(255, 232, 178, 0.14);
+}
+
+.seoFaq dt {
+  color: #fff7df;
+  font-size: 14px;
+  font-weight: 900;
+}
+
+@media (max-width: 900px) {
+  .landingContent {
+    width: min(620px, 100%);
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.gameAppShell {
+  padding: 12px;
+  background:
+    radial-gradient(circle at 16% 8%, rgba(174, 54, 68, 0.22), transparent 24%),
+    radial-gradient(circle at 88% 14%, rgba(224, 166, 74, 0.16), transparent 22%),
+    linear-gradient(135deg, #070a13, #111a25 46%, #0b101b);
+}
+
+.roomLobbyShell {
+  padding: 12px;
+  background:
+    linear-gradient(120deg, rgba(7, 10, 18, 0.9), rgba(12, 25, 38, 0.78)),
+    var(--game-table-background-image) center / cover fixed;
+}
+
+.notice {
+  position: fixed;
+  left: 50%;
+  top: 12px;
+  z-index: 60;
+  min-height: 42px;
+  width: min(640px, calc(100vw - 24px));
+  padding: 8px 10px 8px 12px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  border-radius: 8px;
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.32);
+  transform: translateX(-50%);
+}
+
+.notice.error {
+  color: #fff;
+  background: #9d3f35;
+}
+
+.notice span {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.notice button {
+  margin-left: auto;
+  width: 30px;
+  height: 30px;
+  display: inline-grid;
+  place-items: center;
+  color: inherit;
+  background: rgba(255, 255, 255, 0.12);
+  border: 0;
+  border-radius: 8px;
+}
+
+.roomExitNoticeBackdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 80;
+  padding: 20px;
+  display: grid;
+  place-items: center;
+  background: rgba(3, 8, 13, 0.7);
+  backdrop-filter: blur(8px);
+}
+
+.roomExitNoticePanel {
+  position: relative;
+  width: min(500px, 100%);
+  padding: 24px 22px 27px;
+  display: grid;
+  grid-template-columns: 52px minmax(0, 1fr) 34px;
+  align-items: start;
+  gap: 15px;
+  overflow: hidden;
+  color: #17211e;
+  background: #fffaf0;
+  border: 1px solid rgba(232, 194, 111, 0.78);
+  border-radius: 12px;
+  box-shadow: 0 28px 90px rgba(0, 0, 0, 0.52);
+  animation: roomExitNoticeIn 0.18s ease-out;
+}
+
+.roomExitNoticeIcon {
+  width: 52px;
+  height: 52px;
+  display: grid;
+  place-items: center;
+  color: #fff8e8;
+  background: linear-gradient(180deg, #b04b40, #8f342e);
+  border-radius: 10px;
+  box-shadow: 0 4px 0 #672722;
+}
+
+.roomExitNoticeCopy {
+  min-width: 0;
+  display: grid;
+  gap: 6px;
+}
+
+.roomExitNoticeCopy h2,
+.roomExitNoticeCopy p {
+  margin: 0;
+}
+
+.roomExitNoticeCopy h2 {
+  color: #85372f;
+  font-size: 22px;
+  line-height: 1.2;
+}
+
+.roomExitNoticeCopy p {
+  color: #38433f;
+  font-size: 14px;
+  font-weight: 800;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.roomExitNoticeCopy span {
+  color: #777a73;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.roomExitNoticePanel > button {
+  width: 34px;
+  height: 34px;
+  display: grid;
+  place-items: center;
+  color: #6e716b;
+  background: #eee7da;
+  border: 0;
+  border-radius: 8px;
+}
+
+.roomExitNoticePanel > button:hover {
+  color: #8f342e;
+  background: #f3ddd7;
+}
+
+.roomExitNoticePanel > button:focus-visible {
+  outline: 3px solid rgba(176, 75, 64, 0.25);
+  outline-offset: 2px;
+}
+
+.roomExitNoticeProgress {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  height: 4px;
+  background: linear-gradient(90deg, #af493f, #d49d3f);
+  transform-origin: left center;
+  animation: roomExitNoticeCountdown 3s linear forwards;
+}
+
+@keyframes roomExitNoticeIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.98);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes roomExitNoticeCountdown {
+  to {
+    transform: scaleX(0);
+  }
+}
+
+@media (max-width: 520px) {
+  .roomExitNoticePanel {
+    padding: 20px 18px 24px;
+    grid-template-columns: 44px minmax(0, 1fr) 32px;
+    gap: 11px;
+  }
+
+  .roomExitNoticeIcon {
+    width: 44px;
+    height: 44px;
+  }
+
+  .roomExitNoticeCopy h2 {
+    font-size: 19px;
+  }
+}
+
+.audioBackdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 56;
+  padding: 24px;
+  display: grid;
+  place-items: center;
+  background: rgba(3, 5, 10, 0.62);
+  backdrop-filter: blur(8px);
+}
+
+.audioPanel {
+  position: relative;
+  width: min(420px, 100%);
+  overflow: hidden;
+  background: #0c1421;
+  border: 1px solid rgba(245, 202, 96, 0.32);
+  border-radius: 8px;
+  box-shadow: 0 28px 90px rgba(0, 0, 0, 0.52);
+}
+
+.audioHeader {
+  min-height: 92px;
+  padding: 22px 64px 18px 24px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  background:
+    linear-gradient(118deg, rgba(42, 80, 98, 0.94), rgba(21, 35, 55, 0.96) 58%, rgba(12, 17, 28, 0.98)),
+    radial-gradient(circle at 82% 22%, rgba(245, 202, 96, 0.16), transparent 28%);
+  border-bottom: 1px solid rgba(255, 232, 178, 0.14);
+}
+
+.audioHeader h2 {
+  margin: 6px 0 0;
+  color: #fff7df;
+  font-size: 24px;
+}
+
+.audioKicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  color: #f4d887;
+  font-size: 13px;
+  font-weight: 900;
+}
+
+.audioControl {
+  min-height: 104px;
+  padding: 24px;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) 48px;
+  align-items: center;
+  gap: 14px;
+  color: #fff7df;
+}
+
+.audioControl input {
+  width: 100%;
+  accent-color: #f4d887;
+}
+
+.audioControl output {
+  color: #f4d887;
+  font-size: 13px;
+  font-weight: 900;
+  text-align: right;
+}
+
+.entryPanel {
+  width: min(620px, 100%);
+  padding: 20px;
+  display: grid;
+  gap: 16px;
+  color: #1c2230;
+  background: rgba(255, 249, 235, 0.94);
+  border: 1px solid rgba(255, 230, 176, 0.72);
+  border-radius: 8px;
+  box-shadow: 0 28px 80px rgba(0, 0, 0, 0.38);
+}
+
+.entryHero {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.brandMark {
+  width: 62px;
+  height: 62px;
+  display: block;
+  flex: 0 0 auto;
+  border-radius: 13px;
+  box-shadow: 0 5px 0 #082c2a, 0 12px 22px rgba(4, 18, 17, 0.28);
+}
+
+.brandMark.compact {
+  width: 42px;
+  height: 42px;
+  border-radius: 10px;
+  box-shadow: 0 4px 0 #082c2a, 0 8px 16px rgba(4, 18, 17, 0.24);
+}
+
+.entryPanel h1,
+.entryPanel p,
+.gameHeader h1,
+.gameHeader p,
+.panelTitle h2 {
+  margin: 0;
+}
+
+.entryPanel h1 {
+  font-size: 28px;
+  line-height: 1.12;
+}
+
+.entryPanel p {
+  margin-top: 5px;
+  color: #5c6471;
+}
+
+.entryPanel label,
+.joinBox {
+  display: grid;
+  gap: 8px;
+  font-weight: 800;
+}
+
+input {
+  width: 100%;
+  min-height: 44px;
+  padding: 0 12px;
+  color: #17221e;
+  background: #fff;
+  border: 1px solid #cfc3aa;
+  border-radius: 8px;
+}
+
+.primaryButton,
+.secondaryButton,
+.readyButton,
+.iconButton,
+.smallIconButton,
+.actionButton {
+  min-height: 42px;
+  border: 0;
+  border-radius: 8px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  font-weight: 900;
+}
+
+.primaryButton {
+  color: #fff9ed;
+  background: linear-gradient(180deg, #d95542, #a33732);
+  padding: 0 18px;
+  box-shadow: 0 4px 0 #6f2225;
+}
+
+.secondaryButton,
+.readyButton {
+  color: #17332e;
+  background: linear-gradient(180deg, #f3de9b, #d4a647);
+  padding: 0 14px;
+  box-shadow: 0 4px 0 #85652b;
+}
+
+.readyButton {
+  width: 100%;
+}
+
+.readyButton.ready {
+  color: #f7fff8;
+  background: linear-gradient(180deg, #2da879, #1b6d61);
+  box-shadow: 0 4px 0 #0e403d;
+}
+
+.identity {
+  min-height: 58px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 34px;
+  grid-template-rows: auto auto;
+  align-items: center;
+  column-gap: 12px;
+  padding: 8px 10px 8px 13px;
+  color: #17211e;
+  background: linear-gradient(180deg, #f7f1e5, #ece3d2);
+  border: 1px solid #d5c9b1;
+  border-radius: 10px;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.72);
+}
+
+.identity:not(.identityEditor) {
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+
+.identity span,
+.identity strong {
+  min-width: 0;
+}
+
+.identity > span {
+  grid-column: 1;
+  grid-row: 1;
+  align-self: end;
+  color: #59615d;
+  font-size: 11px;
+  font-weight: 800;
+  line-height: 1.2;
+  letter-spacing: 0.08em;
+  white-space: nowrap;
+}
+
+.identity strong {
+  grid-column: 1;
+  grid-row: 2;
+  align-self: start;
+  color: #17211e;
+  font-size: 15px;
+  line-height: 1.35;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.identity > .smallIconButton {
+  grid-column: 2;
+  grid-row: 1 / span 2;
+}
+
+.identity .smallIconButton {
+  flex: 0 0 auto;
+  color: #293242;
+  background: #fffdf5;
+  border-color: #cfc3aa;
+}
+
+.identity .smallIconButton.danger {
+  color: #9d3f35;
+}
+
+.identityEditor {
+  min-height: 64px;
+  padding: 8px 10px 8px 12px;
+}
+
+.identityNameField {
+  min-width: 0;
+  flex: 1 1 auto;
+  display: grid;
+  gap: 5px;
+  color: #293242;
+  font-size: 12px;
+  font-weight: 900;
+}
+
+.identityNameField input {
+  min-height: 36px;
+}
+
+.identityEditActions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.modePicker {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.modeOption {
+  min-height: 42px;
+  border: 1px solid #cfc3aa;
+  border-radius: 8px;
+  color: #17332e;
+  background: #fffdf5;
+  font-weight: 900;
+}
+
+.modeOption.active {
+  color: #fff9ed;
+  background: #1f6f8b;
+  border-color: #1f6f8b;
+}
+
+.roomSettingsPanel {
+  padding-top: 4px;
+  display: grid;
+  gap: 12px;
+}
+
+.settingsGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.settingField {
+  min-width: 0;
+  display: grid;
+  gap: 6px;
+  color: #293242;
+  font-size: 13px;
+  font-weight: 900;
+}
+
+.settingInput {
+  position: relative;
+  min-width: 0;
+}
+
+.settingInput input {
+  padding-right: 40px;
+}
+
+.settingInput em {
+  position: absolute;
+  right: 10px;
+  top: 50%;
+  color: #667082;
+  font-size: 12px;
+  font-style: normal;
+  font-weight: 900;
+  transform: translateY(-50%);
+}
+
+.difficultyPicker {
+  min-height: 42px;
+  padding: 4px;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 4px;
+  background: rgba(21, 35, 55, 0.08);
+  border: 1px solid rgba(21, 35, 55, 0.12);
+  border-radius: 8px;
+}
+
+.difficultyOption {
+  min-width: 0;
+  padding: 0 8px;
+  color: #293242;
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  font-size: 13px;
+  font-weight: 900;
+}
+
+.difficultyOption.active {
+  color: #fff9ed;
+  background: #1f6f8b;
+  border-color: #1f6f8b;
+}
+
+.subtleButton {
+  justify-self: start;
+  min-height: 36px;
+  color: #293242;
+  background: #f1ead9;
+  box-shadow: none;
+  border: 1px solid #cfc3aa;
+}
+
+.joinBox {
+  grid-template-columns: minmax(0, 1fr) auto auto;
+}
+
+.spectatorEntryButton {
+  color: #f9edc8;
+  background: linear-gradient(180deg, #244554, #142532);
+  box-shadow: 0 4px 0 #07101a;
+}
+
+.spectatorEntryHint {
+  min-height: 48px;
+  padding: 10px 12px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: #17332e;
+  background: #edf3ed;
+  border: 1px solid #b7cbbd;
+  border-radius: 8px;
+  font-weight: 800;
+}
+

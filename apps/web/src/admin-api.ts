@@ -4,6 +4,8 @@ import type {
   AdminSessionResponse
 } from "@taiwan-mahjong/shared";
 
+let csrfToken = "";
+
 export class AdminUnauthorizedError extends Error {
   constructor(message: string) {
     super(message);
@@ -12,7 +14,9 @@ export class AdminUnauthorizedError extends Error {
 }
 
 export async function readAdminSession(): Promise<AdminSessionResponse> {
-  return adminRequest<AdminSessionResponse>("/api/admin/session", { method: "GET" });
+  const session = await adminRequest<AdminSessionResponse>("/api/admin/session", { method: "GET" });
+  csrfToken = session.csrfToken ?? "";
+  return session;
 }
 
 export async function loginAdmin(password: string): Promise<AdminSessionResponse> {
@@ -38,11 +42,13 @@ export async function closeAdminRoom(roomCode: string, reason: string): Promise<
 }
 
 async function adminRequest<T>(path: string, init: RequestInit): Promise<T> {
+  if (init.method !== "GET" && !csrfToken) await readAdminSession();
   const response = await fetch(path, {
     ...init,
     credentials: "same-origin",
     headers: {
       ...(init.body ? { "Content-Type": "application/json" } : {}),
+      ...(init.method !== "GET" ? { "X-CSRF-Token": csrfToken } : {}),
       ...(init.headers ?? {})
     }
   });

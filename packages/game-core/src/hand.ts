@@ -71,8 +71,21 @@ export function decomposeWinningHand(tiles: Tile[], melds: Meld[] = []): HandDec
   return dedupeDecompositions(decompositions);
 }
 
+const winCache = new Map<string, boolean>();
+
 export function canWin(tiles: Tile[], melds: Meld[] = []): boolean {
-  return decomposeWinningHand(tiles, melds).length > 0;
+  // Boolean shape checks do not need every scoring decomposition. Cache only tile
+  // counts and exposed-group count; scoring still uses the original full path.
+  const keys = tiles.filter((tile) => tile.kind !== "flower").map(tileKey).sort();
+  const requiredGroups = 5 - melds.length;
+  if (requiredGroups < 0 || keys.length !== requiredGroups * 3 + 2) return false;
+  const key = `${melds.length}:${keys.join(",")}`;
+  const cached = winCache.get(key);
+  if (cached !== undefined) return cached;
+  const result = decomposeWinningHand(tiles, melds).length > 0;
+  if (winCache.size >= 20_000) winCache.delete(winCache.keys().next().value!);
+  winCache.set(key, result);
+  return result;
 }
 
 export function canWinWithTile(hand: Tile[], tile: Tile, melds: Meld[] = []): boolean {

@@ -423,6 +423,7 @@ describe("engine", () => {
   it("hides every concealed kong tile in public state", () => {
     const game = createGame(seats(), { random: () => 0.42 });
     const kongTiles = tiles(["characters:1", "characters:1", "characters:1", "characters:1"]);
+    const originalClaimedId = kongTiles[0]!.id;
     game.players[0]!.hand = kongTiles;
 
     applyKong(game, 0, kongTiles.map((candidate) => candidate.id));
@@ -430,10 +431,12 @@ describe("engine", () => {
     const publicMeld = toPublicGameState(game).players[0]!.melds[0]!;
     const privateMeld = getPrivateState(game, 0).privateMelds[0]!;
     expect(publicMeld.type).toBe("concealedKong");
+    expect(publicMeld.claimedTileId).toBeUndefined();
     expect(publicMeld.tiles).toHaveLength(4);
     expect(publicMeld.tiles.every((candidate) => candidate.label === "暗")).toBe(true);
     expect(publicMeld.tiles.some((candidate) => candidate.suit || candidate.rank || candidate.wind || candidate.dragon)).toBe(false);
     expect(privateMeld.type).toBe("concealedKong");
+    expect(privateMeld.claimedTileId).toBe(originalClaimedId);
     expect(privateMeld.tiles.map(tileKey)).toEqual(["characters:1", "characters:1", "characters:1", "characters:1"]);
   });
 
@@ -608,7 +611,7 @@ describe("engine", () => {
     expect(privateState.hand.at(-1)?.id).toBe(drawnTile.id);
   });
 
-  it("reveals hands only when building a spectator public state", () => {
+  it("reveals hands only for an explicitly requested internal projection", () => {
     const game = createGame(seats(), { random: () => 0.42 });
     const hand = tiles([
       "characters:1",
@@ -678,6 +681,24 @@ describe("engine", () => {
     expect(publicState.claimWindow && "options" in publicState.claimWindow).toBe(false);
     expect(game.claimWindow?.options.find((option) => option.seatIndex === 1)?.actions.some((action) => action.type === "pong")).toBe(true);
     expect(getPrivateState(game, 1).legalActions.some((action) => action.type === "pong")).toBe(true);
+  });
+
+  it("cannot change a passed response while another player still has a claim", () => {
+    const game = createGame(seats(), { random: () => 0.42 });
+    const discard = tile("characters:3", 3);
+    game.currentSeat = 0;
+    game.players[0]!.hand = [discard];
+    game.players[1]!.hand = tiles(["characters:1", "characters:2"]);
+    game.players[2]!.hand = tiles(["characters:3", "characters:3"]);
+    game.players[3]!.hand = [];
+    applyDiscard(game, 0, discard.id);
+    expect(getPrivateState(game, 1).legalActions.some((action) => action.type === "chow")).toBe(true);
+    applyClaim(game, 1, "pass");
+    expect(game.phase).toBe("claiming");
+    expect(getPrivateState(game, 1).legalActions).toEqual([]);
+    expect(() => applyClaim(game, 1, "chow", game.players[1]!.hand.map((value) => value.id))).toThrow("已略過");
+    applyClaim(game, 2, "pong");
+    expect(game.currentSeat).toBe(2);
   });
 
   it("does not allow a fake self draw immediately after claiming a pong", () => {

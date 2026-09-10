@@ -2,6 +2,7 @@ import type { Tile } from "@taiwan-mahjong/shared";
 import { MiniTile, TileButton } from "./Tiles";
 
 export function Hand({
+  disabled = false,
   tiles,
   winningTiles,
   showTingHint,
@@ -12,6 +13,7 @@ export function Hand({
   onTileClick,
   myTurn
 }: {
+  disabled?: boolean;
   tiles: Tile[];
   winningTiles: Tile[];
   showTingHint: boolean;
@@ -30,12 +32,12 @@ export function Hand({
   return (
     <div className={className} aria-label="手牌">
       <div className="handStatus">{myTurn ? "輪到你" : "等待"}</div>
-      <div className="handTiles">
+      <div className="handTiles" role="group" tabIndex={0} aria-label="自己的手牌，可水平捲動">
         {tiles.map((tile) => (
           <TileButton
             key={tile.id}
             tile={tile}
-            disabled={!discardableIds.has(tile.id)}
+            disabled={disabled || !discardableIds.has(tile.id)}
             highlighted={myTurn && discardableIds.has(tile.id)}
             selected={selectedTileId === tile.id}
             drawn={drawnTileId === tile.id}
@@ -43,6 +45,10 @@ export function Hand({
             onClick={() => onTileClick(tile)}
           />
         ))}
+      </div>
+      <div className="discardConfirmation" aria-live="polite">
+        <span>{selectedTileId ? `已選 ${tiles.find((tile) => tile.id === selectedTileId)?.label ?? "手牌"}` : "點選手牌，再次點選即可出牌"}</span>
+        <button className="secondaryButton" disabled={disabled || !selectedTileId || !discardableIds.has(selectedTileId)} onClick={() => { const tile = tiles.find((tile) => tile.id === selectedTileId); if (tile) onTileClick(tile); }}>出牌</button>
       </div>
       {hasTingHint ? (
         <aside className="handTingHint" aria-label={waitSummary}>

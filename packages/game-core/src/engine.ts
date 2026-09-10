@@ -262,6 +262,7 @@ export function getLegalActions(game: CoreGame, seatIndex: number): LegalAction[
   }
 
   if (game.phase === "claiming") {
+    if (game.claimWindow?.passedSeatIndices.includes(seatIndex)) return [];
     return game.claimWindow?.options.find((option) => option.seatIndex === seatIndex)?.actions ?? [];
   }
 
@@ -340,6 +341,9 @@ export function applyClaim(
 ): void {
   if (game.phase !== "claiming" || !game.claimWindow) {
     throw new Error("目前沒有可回應的吃碰槓胡。");
+  }
+  if (game.claimWindow.passedSeatIndices.includes(seatIndex)) {
+    throw new Error("已略過這次回應，請等待下一個動作。");
   }
 
   const option = game.claimWindow.options.find((candidate) => candidate.seatIndex === seatIndex);
@@ -1412,10 +1416,12 @@ function createMeld(
 function publicMelds(melds: Meld[]): Meld[] {
   return melds.map((meld) => {
     if (meld.concealed) {
-      return {
+      const hidden = {
         ...meld,
         tiles: meld.tiles.map((_, index) => toHiddenTile(meld.id, index))
       };
+      delete hidden.claimedTileId;
+      return hidden;
     }
     return meld;
   });

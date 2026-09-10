@@ -58,6 +58,8 @@ export class AdminSessionManager {
   }
 
   login(candidate: string, clientKey: string, now = Date.now()): AdminLoginResult {
+    this.sweep(now);
+    if (this.sessions.size >= 1000 || this.failures.size >= 10_000) return { status: "rateLimited", retryAfterSeconds: 60 };
     if (!this.configured) {
       return { status: "unconfigured" };
     }
@@ -94,6 +96,11 @@ export class AdminSessionManager {
       return undefined;
     }
     return session.expiresAt;
+  }
+
+  sweep(now = Date.now()): void {
+    for (const [token, session] of this.sessions) if (session.expiresAt <= now) this.sessions.delete(token);
+    for (const [key, failure] of this.failures) if ((failure.blockedUntil ?? failure.windowStartedAt + this.loginWindowMs) <= now) this.failures.delete(key);
   }
 
   logout(token: string | undefined): void {

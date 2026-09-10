@@ -430,9 +430,14 @@ function scoreTiles(tiles: Tile[], context: NormalizedBotContext, meldCount = co
   };
 }
 
+const shantenCache = new Map<string, number>();
+
 function estimateShanten(tiles: Tile[], mode: GameMode, meldCount: number): number {
   const groupsNeeded = Math.max(0, (mode === "riichi" ? 4 : 5) - meldCount);
   const counts = countsArray(tiles);
+  const cacheKey = `${groupsNeeded}:${counts.join("")}`;
+  const cached = shantenCache.get(cacheKey);
+  if (cached !== undefined) return cached;
   const pairKeys = [undefined, ...playableKeys.filter((key) => countAt(counts, indexOfKey(key)) >= 2)];
   let best = 2 * groupsNeeded;
 
@@ -452,7 +457,10 @@ function estimateShanten(tiles: Tile[], mode: GameMode, meldCount: number): numb
     }
   }
 
-  return Math.max(-1, best);
+  const result = Math.max(-1, best);
+  if (shantenCache.size >= 20_000) shantenCache.clear();
+  shantenCache.set(cacheKey, result);
+  return result;
 }
 
 function collectShapeOptions(

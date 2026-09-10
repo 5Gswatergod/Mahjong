@@ -1,3 +1,4 @@
+import { useServerClock } from "../useServerClock";
 import { type CSSProperties } from "react";
 import { Bot, RefreshCw } from "lucide-react";
 import type { GameState, Meld, PublicPlayerState, RoomSnapshot } from "@taiwan-mahjong/shared";
@@ -12,7 +13,7 @@ export function TableScreen({
   ownSeatIndex,
   privateMelds,
   myTurn,
-  serverNow,
+  clockOffsetMs,
   latencyMs
 }: {
   room: RoomSnapshot;
@@ -21,7 +22,7 @@ export function TableScreen({
   ownSeatIndex: number | undefined;
   privateMelds: Meld[];
   myTurn: boolean;
-  serverNow: number;
+  clockOffsetMs: number;
   latencyMs: number | null;
 }) {
   if (!game) {
@@ -120,19 +121,20 @@ export function TableScreen({
           <span className="windMarker markerRight">{windLabels[rightPlayer?.wind ?? "east"]}</span>
           <span className="windMarker markerBottom">{windLabels[bottomPlayer?.wind ?? "south"]}</span>
           <span className="windMarker markerLeft">{windLabels[leftPlayer?.wind ?? "west"]}</span>
-          <div className="centerWallCount" aria-label={`剩 ${liveWallCount} 張`}>
+          <div className="centerWallCount" role="group" aria-label={`剩 ${liveWallCount} 張`}>
             <span>剩</span>
             <strong>{liveWallCount}</strong>
             <span>張</span>
           </div>
           <div
             className={game.lastDiscard ? "lastDiscard" : "lastDiscard empty"}
+            role="group"
             aria-label={game.lastDiscard && lastDiscardPlayer ? `${windLabels[lastDiscardPlayer.wind]}家打出` : "尚未出牌"}
           >
             <span className="lastDiscardTileSlot">{game.lastDiscard ? <MiniTile tile={game.lastDiscard.tile} /> : null}</span>
             <span className="lastDiscardLabel">{game.lastDiscard && lastDiscardPlayer ? `${windLabels[lastDiscardPlayer.wind]}家打出` : ""}</span>
           </div>
-          <CenterCountdown game={game} serverNow={serverNow} />
+          <CenterCountdown game={game} clockOffsetMs={clockOffsetMs} />
         </div>
 
         <TableInfoPanel game={game} bottomPlayer={bottomPlayer} currentPlayer={currentPlayer} latencyMs={latencyMs} />
@@ -141,12 +143,13 @@ export function TableScreen({
   );
 }
 
-function CenterCountdown({ game, serverNow }: { game: GameState; serverNow: number }) {
+function CenterCountdown({ game, clockOffsetMs }: { game: GameState; clockOffsetMs: number }) {
+  const serverNow = useServerClock(clockOffsetMs);
   const deadline = activeDeadline(game);
 
   if (deadline === undefined) {
     return (
-      <div className="centerCountdown empty" aria-label="目前沒有倒數">
+      <div className="centerCountdown empty" role="timer" aria-label="目前沒有倒數">
         <strong>0</strong>
         <span>出牌倒數</span>
       </div>
@@ -160,7 +163,7 @@ function CenterCountdown({ game, serverNow }: { game: GameState; serverNow: numb
   const style = { "--timer-progress": `${progress * 360}deg` } as CSSProperties;
 
   return (
-    <div className={seconds <= 3 ? "centerCountdown urgent" : "centerCountdown"} style={style} aria-label={`剩 ${seconds} 秒`}>
+    <div className={seconds <= 3 ? "centerCountdown urgent" : "centerCountdown"} role="timer" style={style} aria-label={`剩 ${seconds} 秒`}>
       <strong>{seconds}</strong>
       <span>{game.phase === "claiming" ? "回應倒數" : "出牌倒數"}</span>
     </div>
@@ -238,7 +241,7 @@ function MeldRail({
   }
 
   return (
-    <div className={["meldRail", `meldRail${distance}`].join(" ")} aria-label={`${player.name ?? windLabels[player.wind]} 副露`}>
+    <div className={["meldRail", `meldRail${distance}`].join(" ")} role="group" aria-label={`${player.name ?? windLabels[player.wind]} 副露`}>
       {displayMelds.map((meld) => (
         <span className="spotMeld" key={meld.id}>
           <MeldTiles meld={meld} revealConcealed={isSelf} />
@@ -254,7 +257,7 @@ function FlowerRail({ player, distance }: { player: PublicPlayerState; distance:
   }
 
   return (
-    <div className={["flowerRail", `flowerRail${distance}`].join(" ")} aria-label={`${player.name ?? windLabels[player.wind]} 花牌`}>
+    <div className={["flowerRail", `flowerRail${distance}`].join(" ")} role="group" aria-label={`${player.name ?? windLabels[player.wind]} 花牌`}>
       {player.flowerTiles.map((tile) => (
         <MiniTile key={tile.id} tile={tile} flower />
       ))}

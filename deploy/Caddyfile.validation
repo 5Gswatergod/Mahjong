@@ -1,0 +1,15 @@
+{
+  admin off
+  auto_https disable_redirects
+  servers {
+    trusted_proxies static 127.0.0.1/32
+    trusted_proxies_strict
+    client_ip_headers X-Forwarded-For
+  }
+}
+
+https://localhost:44333 {
+  tls internal
+  encode zstd gzip
+  reverse_proxy mahjong:4000
+}

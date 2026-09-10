@@ -40,7 +40,7 @@ export async function api<T>(path: string, token: string, init: RequestInit): Pr
   });
   const payload = await readJson(response);
   if (!response.ok) {
-    const message = errorMessage(payload, "Request failed.");
+    const message = errorMessage(payload, "請求未完成，請稍後再試。");
     if (response.status === 401) {
       throw new AuthExpiredError(message);
     }
@@ -70,7 +70,7 @@ export async function updateGuestSessionName(token: string, name: string): Promi
 }
 
 export function saveSession(session: GuestAuthResponse): void {
-  localStorage.setItem(sessionStorageKey, JSON.stringify(session));
+  try { localStorage.setItem(sessionStorageKey, JSON.stringify(session)); } catch { /* In-memory React session remains usable. */ }
 }
 
 async function readJson(response: Response): Promise<unknown> {
@@ -96,16 +96,15 @@ function errorCode(payload: unknown): string | undefined {
 }
 
 export function readSession(): GuestAuthResponse | null {
-  const raw = localStorage.getItem(sessionStorageKey);
-  if (!raw) return null;
   try {
-    return JSON.parse(raw) as GuestAuthResponse;
-  } catch {
-    localStorage.removeItem(sessionStorageKey);
-    return null;
-  }
+    const raw = localStorage.getItem(sessionStorageKey);
+    if (!raw) return null;
+    const value: unknown = JSON.parse(raw);
+    if (value && typeof value === "object" && "playerId" in value && typeof value.playerId === "string" && "name" in value && typeof value.name === "string" && "token" in value && typeof value.token === "string") return value as GuestAuthResponse;
+  } catch { /* Storage is optional. */ }
+  clearSession(); return null;
 }
 
 export function clearSession(): void {
-  localStorage.removeItem(sessionStorageKey);
+  try { localStorage.removeItem(sessionStorageKey); } catch { /* Storage is optional. */ }
 }

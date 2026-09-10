@@ -1,0 +1,69 @@
+# Dedicated test project only: no production volumes, ports or credentials.
+name: mahjong-validation
+services:
+  mahjong:
+    image: mahjong:optimization-check
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    mem_limit: ${VALIDATION_APP_MEMORY:-384m}
+    memswap_limit: ${VALIDATION_APP_MEMORY:-384m}
+    cpus: ${VALIDATION_APP_CPUS:-2}
+    stop_grace_period: 15s
+    environment:
+      NODE_ENV: production
+      WEB_ORIGIN: https://localhost:44333
+      ADMIN_PASSWORD: local-validation-only
+      TRUSTED_PROXIES: 172.30.252.2
+      POSTGRES_HOST: postgres
+      POSTGRES_DB: mahjong_validation
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: local-validation-only
+      MAHJONG_BOT_WORKERS: 1
+      MAHJONG_SESSION_IDLE_MS: 5000
+      MAHJONG_ROOM_IDLE_MS: 5000
+    depends_on:
+      postgres: { condition: service_healthy }
+    networks:
+      proxy: { ipv4_address: 172.30.252.3 }
+      database: {}
+    logging:
+      driver: json-file
+      options: { max-size: "5m", max-file: "2" }
+  postgres:
+    image: ${POSTGRES_VALIDATION_IMAGE:-postgres:16-alpine}
+    mem_limit: 256m
+    memswap_limit: 256m
+    cpus: 0.5
+    environment:
+      POSTGRES_DB: mahjong_validation
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: local-validation-only
+    command: [postgres, -c, shared_buffers=16MB, -c, max_connections=20]
+    volumes: [postgres-data:/var/lib/postgresql/data]
+    networks: [database]
+    healthcheck:
+      test: [CMD-SHELL, "pg_isready -U postgres -d mahjong_validation"]
+      interval: 2s
+      timeout: 2s
+      retries: 30
+  caddy:
+    image: ${CADDY_VALIDATION_IMAGE:-caddy:2-alpine}
+    mem_limit: 48m
+    memswap_limit: 48m
+    cpus: 0.25
+    environment: { GOMEMLIMIT: 32MiB }
+    ports: ["127.0.0.1:44333:44333"]
+    volumes: ["./Caddyfile.validation:/etc/caddy/Caddyfile:ro"]
+    tmpfs: [/data, /config]
+    depends_on: [mahjong]
+    networks:
+      proxy: { ipv4_address: 172.30.252.2 }
+networks:
+  proxy:
+    ipam:
+      config: [{ subnet: 172.30.252.0/28 }]
+  database:
+    internal: true
+volumes:
+  postgres-data:

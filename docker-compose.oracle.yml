@@ -4,6 +4,13 @@ services:
   mahjong:
     image: ${MAHJONG_IMAGE:-ghcr.io/5gswatergod/mahjong:latest}
     restart: unless-stopped
+    stop_grace_period: 15s
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    logging:
+      driver: json-file
+      options: { max-size: "10m", max-file: "3" }
     depends_on:
       postgres:
         condition: service_healthy
@@ -13,6 +20,16 @@ services:
       STATIC_DIR: /app/apps/web/dist
       WEB_ORIGIN: ${WEB_ORIGIN:?Set WEB_ORIGIN, for example https://mahjong.hydrava.cc}
       ADMIN_PASSWORD: ${ADMIN_PASSWORD:-}
+      TRUSTED_PROXIES: ${MAHJONG_PROXY_IP:-172.30.251.2}
+      MAHJONG_MAX_ROOMS: ${MAHJONG_MAX_ROOMS:-100}
+      MAHJONG_MAX_SESSIONS: ${MAHJONG_MAX_SESSIONS:-10000}
+      MAHJONG_MAX_CONNECTIONS: ${MAHJONG_MAX_CONNECTIONS:-1000}
+      MAHJONG_MAX_SPECTATORS: ${MAHJONG_MAX_SPECTATORS:-20}
+      MAHJONG_SESSION_IDLE_MS: ${MAHJONG_SESSION_IDLE_MS:-86400000}
+      MAHJONG_ROOM_IDLE_MS: ${MAHJONG_ROOM_IDLE_MS:-1800000}
+      MAHJONG_MAX_MEMORY_EVENTS: ${MAHJONG_MAX_MEMORY_EVENTS:-10000}
+      MAHJONG_MAX_QUEUED_EVENTS: ${MAHJONG_MAX_QUEUED_EVENTS:-1000}
+      MAHJONG_BOT_WORKERS: ${MAHJONG_BOT_WORKERS:-1}
       DATABASE_URL: ${DATABASE_URL:-}
       POSTGRES_HOST: ${POSTGRES_HOST:-postgres}
       POSTGRES_PORT: ${POSTGRES_PORT:-5432}
@@ -21,6 +38,10 @@ services:
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD}
     ports:
       - "127.0.0.1:${HOST_PORT:-4000}:4000"
+    networks:
+      proxy:
+        ipv4_address: ${MAHJONG_APP_IP:-172.30.251.3}
+      database: {}
     healthcheck:
       test: ["CMD-SHELL", "node -e \"fetch('http://127.0.0.1:4000/health').then((r)=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))\""]
       interval: 30s
@@ -31,6 +52,11 @@ services:
   postgres:
     image: postgres:16-alpine
     restart: unless-stopped
+    stop_grace_period: 30s
+    networks: [database]
+    logging:
+      driver: json-file
+      options: { max-size: "10m", max-file: "3" }
     environment:
       POSTGRES_DB: ${POSTGRES_DB:-mahjong}
       POSTGRES_USER: ${POSTGRES_USER:-mahjong}
@@ -44,13 +70,20 @@ services:
       retries: 5
 
   caddy:
-    image: caddy:2.8-alpine
+    image: caddy:2-alpine
     restart: unless-stopped
     depends_on:
       mahjong:
         condition: service_healthy
     environment:
       APP_DOMAIN: ${APP_DOMAIN:?Set APP_DOMAIN, for example mahjong.hydrava.cc}
+      CADDY_TRUSTED_PROXIES: ${CADDY_TRUSTED_PROXIES:-127.0.0.1/32}
+    networks:
+      proxy:
+        ipv4_address: ${MAHJONG_PROXY_IP:-172.30.251.2}
+    logging:
+      driver: json-file
+      options: { max-size: "10m", max-file: "3" }
     ports:
       - "80:80"
       - "443:443"
@@ -64,3 +97,11 @@ volumes:
   postgres-data:
   caddy-data:
   caddy-config:
+
+networks:
+  proxy:
+    ipam:
+      config:
+        - subnet: ${MAHJONG_PROXY_SUBNET:-172.30.251.0/28}
+  database:
+    internal: true

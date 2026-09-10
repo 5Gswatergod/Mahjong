@@ -1,5 +1,5 @@
 import { BookOpen, DoorClosed, DoorOpen, Eye, Loader2, Pencil, Play, Save, Send, Share2, Shuffle, WifiOff, X } from "lucide-react";
-import { type FormEvent, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { lazy, Suspense, type FormEvent, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { io, type Socket } from "socket.io-client";
 import {
   type ClientToServerEvents,
@@ -18,7 +18,9 @@ import {
 import { ActionDock } from "./components/ActionDock";
 import { BrandMark } from "./components/BrandMark";
 import { Hand } from "./components/Hand";
-import { PatternCatalog } from "./components/PatternCatalog";
+import { useActionSender } from "./useActionSender";
+import { useDialogFocus } from "./useDialogFocus";
+const PatternCatalog = lazy(() => import("./components/PatternCatalog").then((module) => ({ default: module.PatternCatalog })));
 import { AudioSettings, AudioSettingsButton, MusicDirector, readStoredMusicVolume } from "./components/GameAudio";
 import { RoomLobby } from "./components/RoomLobby";
 import { defaultRoomConfig, RoomSettingsPanel } from "./components/RoomSettingsPanel";
@@ -74,11 +76,14 @@ export function App() {
   const [dismissedSettlementHandId, setDismissedSettlementHandId] = useState<string | null>(null);
   const [showPatternCatalog, setShowPatternCatalog] = useState(false);
   const [showAudioSettings, setShowAudioSettings] = useState(false);
-  const [clockMs, setClockMs] = useState(() => Date.now());
   const [clockOffsetMs, setClockOffsetMs] = useState(0);
   const [latencyMs, setLatencyMs] = useState<number | null>(null);
   const [musicVolume, setMusicVolume] = useState(readStoredMusicVolume);
   const [roomExitNotice, setRoomExitNotice] = useState<RoomExitNotice | null>(null);
+  const [connectionState, setConnectionState] = useState<"connecting" | "connected" | "reconnecting">("connecting");
+  const { pending: actionPending, send: sendAction } = useActionSender(socket, setError);
+  const controlsDisabled = connectionState !== "connected" || actionPending;
+  const noticeRef = useDialogFocus<HTMLDivElement>(Boolean(roomExitNotice), () => setRoomExitNotice(null));
   const automaticRoomEntryInFlight = useRef(false);
 
   const mySeat = useMemo(() => {
@@ -87,14 +92,13 @@ export function App() {
   }, [room, session]);
 
   const myTurn = !isSpectator && game?.phase === "playing" && game.currentSeat === mySeat?.seatIndex;
-  const playerActions = isSpectator ? [] : actions;
+  const playerActions = isSpectator || controlsDisabled ? [] : actions;
   const claimActions = playerActions.filter((action) => ["win", "chow", "pong", "kong", "pass"].includes(action.type));
   const commandActions = playerActions.filter((action) => ["win", "kong", "declareTing", "declareRiichi"].includes(action.type));
   const visibleActions = claimActions.length > 0 ? claimActions : commandActions;
   const handSignature = privateState?.hand.map((tile) => tile.id).join("|") ?? "";
   const settlementResult = settlement ?? game?.settlement ?? null;
   const showSettlement = Boolean(settlementResult && dismissedSettlementHandId !== settlementResult.handId);
-  const serverNow = clockMs + clockOffsetMs;
   const activeGame = Boolean(game && game.phase !== "waiting" && game.phase !== "settled" && game.phase !== "draw");
   const selfPlayer = mySeat ? game?.players.find((player) => player.seatIndex === mySeat.seatIndex) : undefined;
   const showHandTingHint = !isSpectator && Boolean(selfPlayer?.declaredTing || selfPlayer?.declaredRiichi);
@@ -183,10 +187,6 @@ export function App() {
     return () => window.clearTimeout(timer);
   }, [roomExitNotice]);
 
-  useEffect(() => {
-    const timer = window.setInterval(() => setClockMs(Date.now()), 250);
-    return () => window.clearInterval(timer);
-  }, []);
 
   const applyServerTime = useCallback((serverTime: number | undefined) => {
     if (typeof serverTime !== "number") return;
@@ -291,6 +291,7 @@ export function App() {
       return;
     }
 
+    setConnectionState("connecting");
     const nextSocket: MahjongSocket = io("/", {
       auth: {
         token: session.token,
@@ -299,6 +300,14 @@ export function App() {
       }
     });
     let forcedExitHandled = false;
+    nextSocket.on("connect", () => setConnectionState("connected"));
+    const handleForcedExit = (title: string, message: string) => {
+      forcedExitHandled = true;
+      clearRoomState();
+      setRoomExitNotice({ title, message });
+    };
+    nextSocket.on("connection.replaced", ({ message }) => handleForcedExit("連線已移至另一個分頁", message));
+    nextSocket.on("server.maintenance", ({ message }) => handleForcedExit("伺服器維護中", message));
 
     nextSocket.on("room.snapshot", (snapshot) => {
       applyServerTime(snapshot.serverTime);
@@ -337,16 +346,18 @@ export function App() {
     nextSocket.on("game.settlement", setSettlement);
     nextSocket.on("game.error", (payload) => setError(payload.message));
     nextSocket.on("disconnect", (reason) => {
+      setConnectionState("reconnecting");
       if (reason !== "io server disconnect" || forcedExitHandled) return;
       clearRoomState();
       setJoinCode("");
       setRoomExitNotice({ title: "已離開房間", message: "房間連線已由伺服器中止，您已安全返回大廳。" });
     });
     nextSocket.on("connect_error", (socketError) => {
-      if (socketError.message.toLowerCase().includes("auth")) {
+      if ((socketError as Error & { data?: { code?: string } }).data?.code === "AUTH_EXPIRED") {
         handleAuthExpired();
         return;
       }
+      if ((socketError as Error & { data?: { code?: string } }).data?.code === "ROOM_NOT_FOUND") { handleForcedExit("房間已失效", socketError.message); return; }
       setError(socketError.message);
     });
     setSocket(nextSocket);
@@ -567,7 +578,7 @@ export function App() {
 
   const toggleReady = useCallback(() => {
     if (!socket || !mySeat) return;
-    socket.emit("room.ready", { ready: !mySeat.ready });
+    sendAction((ack) => socket.emit("room.ready", { ready: !mySeat.ready }, ack));
   }, [mySeat, socket]);
 
   const leaveRoom = useCallback(() => {
@@ -576,79 +587,60 @@ export function App() {
     clearRoomState();
   }, [clearRoomState, socket]);
 
-  const addBot = useCallback(
-    async (seatIndex: number) => {
-      if (!session || !room) return;
-      setError("");
-      try {
-        const roomCode = room.code;
-        const snapshot = await runWithFreshSession((activeSession) =>
-          api<RoomSnapshot>(`/api/rooms/${roomCode}/bots`, activeSession.token, {
-            method: "POST",
-            body: JSON.stringify({ seatIndex })
-          })
-        );
-        applyServerTime(snapshot.serverTime);
-        setRoom(snapshot);
-        setGame(snapshot.game ?? null);
-        setSettlement(snapshot.game?.settlement ?? null);
-      } catch (caught) {
-        if (caught instanceof AuthExpiredError) {
-          handleAuthExpired();
-          return;
-        }
-        setError(caught instanceof Error ? caught.message : "加入電腦玩家失敗。");
-      }
-    },
-    [applyServerTime, handleAuthExpired, room, runWithFreshSession, session]
-  );
+  const addBot = useCallback((seatIndex: number) => {
+    if (!socket) return;
+    sendAction((ack) => socket.emit("room.addBot", { seatIndex }, ack));
+  }, [socket, sendAction]);
 
   const clearSeat = useCallback(
     (seatIndex: number) => {
       if (!socket) return;
-      socket.emit("room.clearSeat", { seatIndex });
+      sendAction((ack) => socket.emit("room.clearSeat", { seatIndex }, ack));
     },
-    [socket]
+    [socket, sendAction, controlsDisabled]
   );
 
   const discard = useCallback(
     (tile: Tile) => {
-      if (!socket || !actions.some((action) => action.type === "discard" && action.tileId === tile.id)) {
+      if (controlsDisabled || !socket?.connected || !actions.some((action) => action.type === "discard" && action.tileId === tile.id)) {
         return;
       }
       if (selectedTileId !== tile.id) {
         setSelectedTileId(tile.id);
         return;
       }
-      socket.emit("game.discard", { tileId: tile.id });
+      sendAction((ack) => socket.emit("game.discard", { tileId: tile.id }, ack));
       setSelectedTileId(null);
     },
-    [actions, selectedTileId, socket]
+    [actions, selectedTileId, socket, controlsDisabled, sendAction]
   );
 
   const triggerAction = useCallback(
     (action: LegalAction) => {
-      if (!socket) return;
+      if (!socket?.connected || controlsDisabled) return;
       if (action.type === "declareTing") {
-        socket.emit("game.declareTing");
+        sendAction((ack) => socket.emit("game.declareTing", ack));
       } else if (action.type === "declareRiichi") {
-        socket.emit("game.declareRiichi");
+        sendAction((ack) => socket.emit("game.declareRiichi", ack));
       } else if (action.type === "kong" && action.fromSeat === undefined) {
-        socket.emit("game.kong", { tileIds: action.tileIds ?? [], ...(action.meldId ? { meldId: action.meldId } : {}) });
+        sendAction((ack) => socket.emit("game.kong", { tileIds: action.tileIds ?? [], ...(action.meldId ? { meldId: action.meldId } : {}) }, ack));
       } else if (["win", "chow", "pong", "kong", "pass"].includes(action.type)) {
         const payload: { type: "win" | "chow" | "pong" | "kong" | "pass"; tileIds?: string[] } = {
           type: action.type as "win" | "chow" | "pong" | "kong" | "pass",
           ...(action.tileIds ? { tileIds: action.tileIds } : {})
         };
-        socket.emit("game.claim", payload);
+        sendAction((ack) => socket.emit("game.claim", payload, ack));
       }
     },
-    [socket]
+    [socket, sendAction, controlsDisabled]
   );
 
   const copyRoomLink = useCallback(async () => {
     if (!room) return;
-    await navigator.clipboard.writeText(buildRoomUrl(window.location.origin, room.code));
+    try {
+      await navigator.clipboard.writeText(buildRoomUrl(window.location.origin, room.code));
+      setError("房間連結已複製。");
+    } catch { setError(`無法自動複製，請分享房號：${room.code}`); }
   }, [room]);
 
   const identityControl = session ? (
@@ -698,7 +690,7 @@ export function App() {
       <MusicDirector track={activeMusicTrack} volume={musicVolume} />
 
       {error && (
-        <div className="notice error">
+        <div className="notice error" role="status">
           <WifiOff size={16} />
           <span>{error}</span>
           <button onClick={() => setError("")} title="關閉">
@@ -719,7 +711,7 @@ export function App() {
             </div>
             <label>
               暱稱
-              <input value={guestName} maxLength={20} onChange={(event) => setGuestName(event.target.value)} placeholder="輸入你的名字" />
+              <input autoComplete="nickname" onKeyDown={(event) => { if (event.key === "Enter" && !busy) void authenticate(); }} value={guestName} maxLength={20} onChange={(event) => setGuestName(event.target.value)} placeholder="輸入你的名字" />
             </label>
             {pendingRoomEntry && (
               <div className="spectatorEntryHint">
@@ -750,18 +742,21 @@ export function App() {
               </button>
             ))}
           </div>
+          <details className="advancedSettings"><summary>進階牌局設定</summary>
           <RoomSettingsPanel
             mode={selectedMode}
             config={roomConfig}
             onChange={setRoomConfig}
             onReset={() => setRoomConfig(defaultRoomConfig(selectedMode))}
           />
+          </details>
           <button className="primaryButton" disabled={busy} onClick={createRoom}>
             <Shuffle size={18} />
             建立 {modeLabels[selectedMode]} 房
           </button>
+          <label className="joinLabel" htmlFor="join-room-code">已有房號？加入朋友的牌局</label>
           <div className="joinBox">
-            <input value={joinCode} onChange={(event) => setJoinCode(event.target.value)} placeholder="輸入房號" />
+            <input id="join-room-code" maxLength={8} autoCapitalize="characters" autoComplete="off" onKeyDown={(event) => { if (event.key === "Enter" && !busy && joinCode.trim()) void joinRoom(); }} value={joinCode} onChange={(event) => setJoinCode(event.target.value)} placeholder="輸入房號" />
             <button className="secondaryButton" disabled={busy || !joinCode.trim()} onClick={joinRoom}>
               <Send size={18} />
               加入
@@ -790,7 +785,7 @@ export function App() {
             </div>
             <div className="gameHeaderActions">
               <AudioSettingsButton volume={musicVolume} onClick={() => setShowAudioSettings(true)} />
-              <button className="iconButton" onClick={() => setShowPatternCatalog(true)} title="牌型目錄">
+              <button className="iconButton" onClick={(event) => { event.currentTarget.focus(); setShowPatternCatalog(true); }} title="牌型目錄">
                 <BookOpen size={18} />
               </button>
               <button className="iconButton" onClick={copyRoomLink} title="複製房間連結">
@@ -802,6 +797,10 @@ export function App() {
             </div>
           </header>
 
+          <div className={`connectionStatus ${connectionState}`} role="status">
+            <span>{connectionState === "connected" ? actionPending ? "操作處理中…" : "已連線" : connectionState === "connecting" ? "連線中…" : "連線中斷，正在重新連線…"}</span>
+            {actionPending && <button type="button" onClick={() => { socket?.disconnect(); socket?.connect(); }}>重新連線</button>}
+          </div>
           {activeGame ? (
             <div className="gameScene activeGameScene">
               <div className="boardStack">
@@ -812,15 +811,16 @@ export function App() {
                   ownSeatIndex={isSpectator ? undefined : mySeat?.seatIndex}
                   privateMelds={isSpectator ? [] : privateState?.privateMelds ?? []}
                   myTurn={Boolean(myTurn)}
-                  serverNow={serverNow}
+                  clockOffsetMs={clockOffsetMs}
                   latencyMs={latencyMs}
                 />
                 {isSpectator ? (
                   <SpectatorControls game={game!} viewSeatIndex={spectatorViewSeatIndex} onChange={setSpectatorViewSeatIndex} />
                 ) : (
                   <>
-                    <ActionDock actions={visibleActions} hand={privateState?.hand ?? []} claimDiscard={game?.claimWindow?.discard} onAction={triggerAction} />
+                    <ActionDock disabled={controlsDisabled} actions={visibleActions} hand={privateState?.hand ?? []} claimDiscard={game?.claimWindow?.discard} onAction={triggerAction} />
                     <Hand
+                      disabled={controlsDisabled}
                       tiles={privateState?.hand ?? []}
                       winningTiles={privateState?.winningTiles ?? []}
                       showTingHint={showHandTingHint}
@@ -837,6 +837,7 @@ export function App() {
             </div>
           ) : (
             <RoomLobby
+              disabled={controlsDisabled}
               room={room}
               game={game}
               myPlayerId={session.playerId}
@@ -848,7 +849,7 @@ export function App() {
               onAddBot={addBot}
               onClearSeat={clearSeat}
               identityControl={identityControl}
-              serverNow={serverNow}
+              clockOffsetMs={clockOffsetMs}
               latencyMs={latencyMs}
             />
           )}
@@ -859,13 +860,13 @@ export function App() {
               game={game}
               privateState={isSpectator ? null : privateState}
               mySeatReady={mySeat?.ready}
-              canReady={!isSpectator}
+              canReady={!isSpectator && !controlsDisabled}
               onReady={toggleReady}
               onClose={() => setDismissedSettlementHandId(settlementResult.handId)}
             />
           )}
 
-          {showPatternCatalog && <PatternCatalog mode={room.mode} onClose={() => setShowPatternCatalog(false)} />}
+          {showPatternCatalog && <Suspense fallback={<div className="pageLoading" role="status">正在載入牌型…</div>}><PatternCatalog mode={room.mode} onClose={() => setShowPatternCatalog(false)} /></Suspense>}
           {showAudioSettings && (
             <AudioSettings volume={musicVolume} onVolumeChange={setMusicVolume} onClose={() => setShowAudioSettings(false)} />
           )}
@@ -873,7 +874,7 @@ export function App() {
       )}
 
       {roomExitNotice && (
-        <div className="roomExitNoticeBackdrop">
+        <div ref={noticeRef} className="roomExitNoticeBackdrop">
           <section className="roomExitNoticePanel" role="alertdialog" aria-modal="true" aria-labelledby="room-exit-notice-title">
             <div className="roomExitNoticeIcon">
               <DoorClosed size={28} />
