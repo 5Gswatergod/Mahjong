@@ -12,7 +12,8 @@ const require = (condition, message) => { if (!condition) errors.push(message); 
 const env = app?.environment ?? {}, proxyEnv = proxy?.environment ?? {};
 const passwordOk = (value) => typeof value === "string" && value.length >= 24 && !/replace[-_ ]with|example|local-validation|changeme/i.test(value);
 require(passwordOk(env.POSTGRES_PASSWORD), "POSTGRES_PASSWORD requires at least 24 characters and must not be an example value.");
-require(!env.ADMIN_PASSWORD || passwordOk(env.ADMIN_PASSWORD), "ADMIN_PASSWORD requires at least 24 characters, or empty to disable administration.");
+const adminPassword = env.ADMIN_PASSWORD ?? "";
+require(typeof adminPassword === "string" && adminPassword.length <= 256 && adminPassword !== "replace-with-a-long-random-admin-password", "ADMIN_PASSWORD must be your custom dashboard password (up to 256 characters), or empty to disable administration. Replace the example placeholder.");
 require(!env.DATABASE_URL, "This Compose deployment expects its isolated PostgreSQL service; review external DATABASE_URL separately.");
 try {
   const origin = new URL(env.WEB_ORIGIN);

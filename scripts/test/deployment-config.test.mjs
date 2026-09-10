@@ -10,6 +10,32 @@ const config = () => ({
 });
 const run = (value) => spawnSync(process.execPath, ["scripts/check-deployment-config.mjs"], { input: JSON.stringify(value), encoding: "utf8" });
 test("accepts resolved Compose networks including null service network values", () => assert.equal(run(config()).status, 0));
+
+test("accepts custom dashboard passwords below 24 characters and at the login limit", () => {
+  for (const password of ["a", "TablePass9!", "我的雀局密碼", "example-is-my-word", "a".repeat(256)]) {
+    const value = config(); value.services.mahjong.environment.ADMIN_PASSWORD = password;
+    assert.equal(run(value).status, 0);
+  }
+});
+
+test("rejects unusable dashboard passwords without printing them", () => {
+  for (const password of ["replace-with-a-long-random-admin-password", "a".repeat(257), 12345]) {
+    const value = config(); value.services.mahjong.environment.ADMIN_PASSWORD = password;
+    const result = run(value);
+    assert.equal(result.status, 1);
+    assert.match(result.stderr, /ADMIN_PASSWORD/);
+    assert(!result.stderr.includes(String(password)));
+  }
+});
+
+test("custom dashboard passwords do not relax database password requirements", () => {
+  const value = config(); value.services.mahjong.environment.ADMIN_PASSWORD = "TablePass9!";
+  value.services.mahjong.environment.POSTGRES_PASSWORD = "short";
+  const result = run(value);
+  assert.equal(result.status, 1);
+  assert.match(result.stderr, /POSTGRES_PASSWORD requires at least 24/);
+  assert(!result.stderr.includes("ADMIN_PASSWORD"));
+});
 test("rejects placeholder credentials without printing the supplied secret", () => {
   const value = config(); value.services.mahjong.environment.POSTGRES_PASSWORD = "replace-with-a-long-random-password";
   const result = run(value); assert.equal(result.status, 1); assert(!result.stderr.includes(value.services.mahjong.environment.POSTGRES_PASSWORD));

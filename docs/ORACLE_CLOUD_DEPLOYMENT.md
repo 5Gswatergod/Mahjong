@@ -156,7 +156,8 @@ MAHJONG_IMAGE=ghcr.io/5gswatergod/mahjong:sha-<40-character-commit>
 APP_DOMAIN=mahjong.hydrava.cc
 WEB_ORIGIN=https://mahjong.hydrava.cc
 HOST_PORT=4000
-ADMIN_PASSWORD=replace-with-a-long-random-admin-password
+# Set your custom /admin login password; empty disables administration.
+ADMIN_PASSWORD=
 
 POSTGRES_DB=mahjong
 POSTGRES_USER=mahjong
@@ -165,7 +166,7 @@ POSTGRES_HOST=postgres
 POSTGRES_PORT=5432
 ```
 
-`ADMIN_PASSWORD` controls access to `/admin`; use a unique long random value and do not reuse the database password. `DATABASE_URL` is optional. Leave it unset when using the bundled Postgres service; the app builds the database connection from `POSTGRES_HOST`, `POSTGRES_PORT`, `POSTGRES_DB`, `POSTGRES_USER`, and `POSTGRES_PASSWORD`. 外部資料庫需要另外檢查 TLS、路由及備份；目前自動部署設定檢查會拒絕 `DATABASE_URL`。
+`ADMIN_PASSWORD` is the custom password you enter at `/admin`. It accepts 1–256 characters without a 24-character minimum or character-composition requirement; empty disables administration. Set it in the VM's `.env`. For values containing `$` or `#`, use single quotes, for example `ADMIN_PASSWORD='your chosen value'`. The old example placeholder must be replaced. `POSTGRES_PASSWORD` separately requires at least 24 characters and must not be an example value. `DATABASE_URL` is optional. Leave it unset when using the bundled Postgres service; the app builds the database connection from `POSTGRES_HOST`, `POSTGRES_PORT`, `POSTGRES_DB`, `POSTGRES_USER`, and `POSTGRES_PASSWORD`. 外部資料庫需要另外檢查 TLS、路由及備份；目前自動部署設定檢查會拒絕 `DATABASE_URL`。
 
 產生密碼：
 
