@@ -737,7 +737,7 @@ export function App() {
           {identityControl}
           <div className="modePicker" role="group" aria-label="選擇玩法">
             {(["taiwan", "riichi"] as const).map((mode) => (
-              <button key={mode} className={selectedMode === mode ? "modeOption active" : "modeOption"} onClick={() => setSelectedMode(mode)}>
+              <button key={mode} className={selectedMode === mode ? "modeOption active" : "modeOption"} aria-pressed={selectedMode === mode} onClick={() => setSelectedMode(mode)}>
                 {modeLabels[mode]}
               </button>
             ))}

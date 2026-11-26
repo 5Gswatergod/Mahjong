@@ -1,5 +1,6 @@
 .adminGateShell,
 .adminShell {
+  --focus-ring: #1f6f68;
   --admin-ink: #17211e;
   --admin-muted: #59665e;
   --admin-line: #ded8ca;
@@ -122,8 +123,8 @@
 }
 
 .adminPasswordField:focus-within {
-  border-color: #2d766d;
-  box-shadow: 0 0 0 3px rgba(29, 105, 96, 0.13);
+  outline: 3px solid var(--focus-ring);
+  outline-offset: 2px;
 }
 
 .adminPasswordField input {
@@ -189,6 +190,7 @@
 }
 
 .adminSidebar {
+  --focus-ring: #ffd879;
   position: sticky;
   top: 0;
   height: 100vh;
@@ -643,7 +645,7 @@
   grid-template-columns: 34px minmax(0, 1fr) auto;
   align-items: center;
   gap: 9px;
-  color: #8b8a82;
+  color: var(--admin-muted);
   background: rgba(255, 255, 255, 0.45);
   border: 1px dashed #cbc4b5;
   border-radius: 8px;
@@ -729,7 +731,7 @@
   place-items: center;
   align-content: center;
   gap: 8px;
-  color: #797d76;
+  color: var(--admin-muted);
   text-align: center;
   background: rgba(255, 253, 248, 0.65);
   border: 1px dashed #c8c1b2;
@@ -802,7 +804,6 @@
 .adminConfirmDialog h2 { font-size: 22px; }
 .adminConfirmDialog p { margin-top: 7px; color: #6f746f; font-size: 13px; line-height: 1.55; }
 .adminConfirmDialog > input { border-color: #c9c1b2; }
-.adminConfirmDialog > input:focus { outline: 3px solid rgba(38, 105, 96, 0.13); border-color: #2f776d; }
 
 .adminDialogActions {
   margin-top: 3px;
@@ -828,7 +829,7 @@
 .adminShell a:focus-visible,
 .adminGateShell button:focus-visible,
 .adminGateShell a:focus-visible {
-  outline: 3px solid rgba(222, 170, 73, 0.45);
+  outline: 3px solid var(--focus-ring);
   outline-offset: 2px;
 }
 

@@ -20,6 +20,15 @@ test("main mobile flows have no automatically detectable WCAG A/AA violations", 
   await page.getByPlaceholder("輸入你的名字").press("Enter");
   await expect(page.getByRole("button", { name: /建立.*房/ })).toBeVisible();
   await scan("home");
+  const taiwanMode = page.getByRole("button", { name: "台灣 16 張", exact: true });
+  const riichiMode = page.getByRole("button", { name: "日式立直", exact: true });
+  await riichiMode.click();
+  await expect(riichiMode).toHaveAttribute("aria-pressed", "true");
+  await expect(taiwanMode).toHaveAttribute("aria-pressed", "false");
+  await taiwanMode.click();
+  await page.getByText("進階牌局設定", { exact: true }).click();
+  await expect(page.getByRole("group", { name: "AI 難度" })).toBeVisible();
+  await scan("expanded room settings");
   await page.getByRole("button", { name: /建立.*房/ }).click();
   await expect(page.getByText("已連線", { exact: true })).toBeVisible();
   await scan("room lobby");

@@ -1578,6 +1578,7 @@
   box-shadow: 0 6px 0 #9d7823;
 }
 
+.handDock:not(.myTurn) .tileButton:disabled,
 .tileButton.actionHint:disabled {
   opacity: 1;
 }
@@ -1732,7 +1733,7 @@
 .actionButton.win {
   min-width: 70px;
   color: #fffaf0;
-  background: linear-gradient(180deg, #dd5a45, #a72f32);
+  background: linear-gradient(180deg, #b64b3f, #a72f32);
   box-shadow: 0 4px 0 #661f25;
 }
 

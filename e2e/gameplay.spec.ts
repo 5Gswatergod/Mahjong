@@ -16,6 +16,12 @@ for (const mode of ["台灣 16 張", "日式立直"]) {
       const label = scenario === "自摸" ? /自摸|胡/ : new RegExp(scenario);
       const action = page.locator(".actionDock button").filter({ hasText: label }).first();
       await expect(action).toBeVisible({ timeout: 15_000 });
+      if (scenario === "吃") {
+        const waitingTile = page.locator(".handTiles .tileButton:not(.actionHint)").first();
+        await expect(waitingTile).toBeDisabled();
+        await expect(waitingTile).toHaveCSS("opacity", "1");
+        await expect(page.locator(".discardConfirmation span")).toBeEmpty();
+      }
       await action.click();
       if (scenario === "胡" || scenario === "自摸") {
         await expect(page.getByRole("dialog", { name: "結算", exact: true })).toBeVisible();

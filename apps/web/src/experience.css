@@ -4,9 +4,11 @@
 button { touch-action: manipulation; }
 button:disabled { cursor: not-allowed; }
 .pageLoading { padding: 32px; text-align: center; color: #f6e7bd; }
-.advancedSettings { border: 1px solid #726039; border-radius: 12px; background: #172a27; }
-.advancedSettings summary { min-height: var(--control-target); padding: 12px 16px; cursor: pointer; color: #f6e7bd; font-weight: 700; }
-.advancedSettings .roomSettingsPanel { border: 0; box-shadow: none; }
+.advancedSettings { border: 1px solid #726039; border-radius: 12px; background: #fffaf0; }
+.advancedSettings summary { min-height: var(--control-target); padding: 12px 16px; cursor: pointer; color: #f6e7bd; background: #172a27; border-radius: inherit; font-weight: 700; }
+.advancedSettings[open] summary { border-radius: 11px 11px 0 0; }
+.advancedSettings .roomSettingsPanel { padding: 12px 16px; }
+.roomSettingsPanel .panelTitle span { color: #74551f; }
 .joinLabel { margin-top: 16px; color: #40514d; font-size: 14px; }
 .joinBox { margin-top: 8px; }
 .connectionStatus { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 24px; padding: 2px 12px; font-size: 12px; color: #b9e2cf; }

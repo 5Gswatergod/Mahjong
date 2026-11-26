@@ -47,7 +47,9 @@ export function Hand({
         ))}
       </div>
       <div className="discardConfirmation" aria-live="polite">
-        <span>{selectedTileId ? `已選 ${tiles.find((tile) => tile.id === selectedTileId)?.label ?? "手牌"}` : "點選手牌，再次點選即可出牌"}</span>
+        <span>{!disabled && discardableIds.size > 0 && (
+          selectedTileId ? `已選 ${tiles.find((tile) => tile.id === selectedTileId)?.label ?? "手牌"}` : "點選手牌，再次點選即可出牌"
+        )}</span>
         <button className="secondaryButton" disabled={disabled || !selectedTileId || !discardableIds.has(selectedTileId)} onClick={() => { const tile = tiles.find((tile) => tile.id === selectedTileId); if (tile) onTileClick(tile); }}>出牌</button>
       </div>
       {hasTingHint ? (

@@ -385,7 +385,7 @@ button:disabled {
 }
 
 .roomExitNoticeCopy span {
-  color: #777a73;
+  color: #59615d;
   font-size: 12px;
   font-weight: 700;
 }
@@ -407,7 +407,7 @@ button:disabled {
 }
 
 .roomExitNoticePanel > button:focus-visible {
-  outline: 3px solid rgba(176, 75, 64, 0.25);
+  outline: 3px solid #8f342e;
   outline-offset: 2px;
 }
 
@@ -529,6 +529,7 @@ button:disabled {
 }
 
 .entryPanel {
+  --focus-ring: #1f6f68;
   width: min(620px, 100%);
   padding: 20px;
   display: grid;
@@ -615,7 +616,7 @@ input {
 
 .primaryButton {
   color: #fff9ed;
-  background: linear-gradient(180deg, #d95542, #a33732);
+  background: linear-gradient(180deg, #b64b3f, #96352f);
   padding: 0 18px;
   box-shadow: 0 4px 0 #6f2225;
 }
@@ -634,11 +635,12 @@ input {
 
 .readyButton.ready {
   color: #f7fff8;
-  background: linear-gradient(180deg, #2da879, #1b6d61);
+  background: linear-gradient(180deg, #197653, #175e54);
   box-shadow: 0 4px 0 #0e403d;
 }
 
 .identity {
+  --focus-ring: #1f6f68;
   min-height: 58px;
   display: grid;
   grid-template-columns: minmax(0, 1fr) 34px;
@@ -744,12 +746,6 @@ input {
   font-weight: 900;
 }
 
-.modeOption.active {
-  color: #fff9ed;
-  background: #1f6f8b;
-  border-color: #1f6f8b;
-}
-
 .roomSettingsPanel {
   padding-top: 4px;
   display: grid;
@@ -813,10 +809,13 @@ input {
   font-weight: 900;
 }
 
+.modeOption.active,
 .difficultyOption.active {
   color: #fff9ed;
   background: #1f6f8b;
   border-color: #1f6f8b;
+  text-decoration: underline 2px;
+  text-underline-offset: 4px;
 }
 
 .subtleButton {
