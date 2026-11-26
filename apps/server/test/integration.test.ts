@@ -1,13 +1,15 @@
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { io, type Socket } from "socket.io-client";
 import { createMahjongServer, type ServerOptions } from "../src/server.js";
 import { MemoryEventStore } from "../src/event-store.js";
+import { RateLimiter } from "../src/security.js";
 import { createGame, createTileFromKey } from "@taiwan-mahjong/game-core";
 import type { ActionResult, GuestAuthResponse, RoomSnapshot } from "@taiwan-mahjong/shared";
 
 const running: Awaited<ReturnType<typeof createMahjongServer>>[] = [];
 const clients: Socket[] = [];
 afterEach(async () => {
+  vi.restoreAllMocks();
   clients.splice(0).forEach((client) => client.disconnect());
   await Promise.all(running.splice(0).map((app) => app.close()));
 });
@@ -19,8 +21,8 @@ async function setup(options: ServerOptions = {}) {
   const host = await guest();
   const headers = { authorization: `Bearer ${host.token}` };
   const room = (await app.fastify.inject({ method: "POST", url: "/api/rooms", headers, payload: {} })).json<RoomSnapshot>();
-  async function connect(identity = host, spectator = false) {
-    const client = io(url, { transports: ["websocket"], reconnection: false, auth: { token: identity.token, roomCode: room.code, spectator } });
+  async function connect(identity = host, spectator = false, extraHeaders?: Record<string, string>) {
+    const client = io(url, { transports: ["websocket"], reconnection: false, extraHeaders, auth: { token: identity.token, roomCode: room.code, spectator } });
     clients.push(client);
     await new Promise<void>((resolve, reject) => { client.once("connect", () => resolve()); client.once("connect_error", reject); });
     return client;
@@ -65,6 +67,20 @@ describe("real HTTP and Socket boundaries", () => {
     expect(direct.json().ip).toBe("192.0.2.1");
     const proxied = await app.fastify.inject({ url: "/test/client-address", remoteAddress: "172.30.251.2", headers: { "x-forwarded-for": "198.51.100.1, 192.0.2.1" } });
     expect(proxied.json().ip).toBe("192.0.2.1");
+  });
+
+  it.each([
+    { trustProxy: ["127.0.0.1/32"], expected: ["192.0.2.1", "192.0.2.2"] },
+    { trustProxy: ["192.0.2.254"], expected: ["127.0.0.1", "127.0.0.1"] },
+    { trustProxy: [], expected: ["127.0.0.1", "127.0.0.1"] }
+  ])("keys socket handshake limits by the nearest untrusted hop with $trustProxy", async ({ trustProxy, expected }) => {
+    const { connect } = await setup({ trustProxy });
+    const take = vi.spyOn(RateLimiter.prototype, "take");
+    for (const client of ["192.0.2.1", "192.0.2.2"]) {
+      await connect(undefined, true, { "x-forwarded-for": `198.51.100.1, ${client}` });
+    }
+    const keys = take.mock.calls.map(([key]) => key).filter((key) => key.startsWith("connect:"));
+    expect(keys).toEqual(expected.map((address) => `connect:${address}`));
   });
 
   it("serves HSTS for the configured HTTPS site without trusting a spoofed protocol", async () => {
@@ -146,6 +162,48 @@ describe("real HTTP and Socket boundaries", () => {
     expect(snapshot.seats[0]?.connected).toBe(false);
     expect(snapshot.seats[1]?.playerId).toBeUndefined();
   });
+
+  it("sends a replacement player private state only from their own hand", async () => {
+    const { app, room, headers, connect, guest, url } = await setup({ gameFactory: (seats, options) => {
+      const game = createGame(seats, { ...options, random: () => 0.42 });
+      game.phase = "draw";
+      return game;
+    } });
+    const owner = await connect();
+    const join = async (identity: GuestAuthResponse) => {
+      const response = await app.fastify.inject({ method: "POST", url: `/api/rooms/${room.code}/join`, headers: { authorization: `Bearer ${identity.token}` }, payload: {} });
+      expect(response.statusCode).toBe(200);
+    };
+    const previous = await guest();
+    await join(previous);
+    const previousClient = await connect(previous);
+    for (const seatIndex of [2, 3]) {
+      expect((await app.fastify.inject({ method: "POST", url: `/api/rooms/${room.code}/bots`, headers, payload: { seatIndex } })).statusCode).toBe(200);
+    }
+    const oldHand = event<{ seatIndex: number }>(previousClient, "game.privateState");
+    await action(owner, "room.ready", { ready: true });
+    await action(previousClient, "room.ready", { ready: true });
+    const { seatIndex } = await oldHand;
+    expect(await action(owner, "room.clearSeat", { seatIndex })).toEqual({ ok: true });
+
+    const next = await guest();
+    await join(next);
+    const replacement = io(url, { autoConnect: false, transports: ["websocket"], reconnection: false, auth: { token: next.token, roomCode: room.code } });
+    clients.push(replacement);
+    const privateEvents = vi.fn();
+    replacement.on("game.privateState", privateEvents);
+    replacement.on("game.actionRequired", privateEvents);
+    const snapshot = event<RoomSnapshot>(replacement, "room.snapshot");
+    replacement.connect();
+    expect((await snapshot).game?.phase).toBe("draw");
+    expect(await action(owner, "room.ready", { ready: true })).toEqual({ ok: true });
+    expect(await action(replacement, "game.resync")).toEqual({ ok: true });
+    expect(privateEvents).not.toHaveBeenCalled();
+
+    const newHand = event<{ seatIndex: number }>(replacement, "game.privateState");
+    expect(await action(replacement, "room.ready", { ready: true })).toEqual({ ok: true });
+    expect((await newHand).seatIndex).toBe(seatIndex);
+  }, 15_000);
 
   it("commits a discard once despite duplicate submission and failed event storage", async () => {
     const { app, room, headers, connect } = await setup({

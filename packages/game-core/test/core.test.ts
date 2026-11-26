@@ -757,7 +757,19 @@ describe("engine", () => {
     expect(game.players[2]!.drawnTileId).toBe(game.players[2]!.hand[0]!.id);
   });
 
-  it("does not draw a tile after claiming a chow", () => {
+  it("keeps the hand intact when rejecting a concealed kong", () => {
+    const game = createGame(seats(), { random: () => 0.42 });
+    const hand = tiles(["dragon:red", "dragon:red", "dragon:red", "wind:east"]);
+    game.players[0]!.hand = hand;
+    const beforeKong = structuredClone(game);
+    for (const lastId of [tile("dragon:red", 3).id, hand[3]!.id]) {
+      const selection = [...hand.slice(0, 3).map((value) => value.id), lastId];
+      expect(() => applyKong(game, 0, selection)).toThrow();
+      expect(game).toEqual(beforeKong);
+    }
+  });
+
+  it("leaves rejected chows unchanged and does not draw after a valid chow", () => {
     const game = createGame(seats(), { random: () => 0.42 });
     const discardTile = tile("characters:2", 2);
     const chowLeft = tile("characters:1", 0);
@@ -792,6 +804,11 @@ describe("engine", () => {
     applyDiscard(game, 0, discardTile.id);
     const wallLengthAfterDiscard = game.wall.length;
     game.players[1]!.drawnTileId = staleDrawnTile.id;
+    const beforeClaim = structuredClone(game);
+    for (const selection of [[chowLeft.id, staleDrawnTile.id], [chowLeft.id, tile("wind:east", 0).id]]) {
+      expect(() => applyClaim(game, 1, "chow", selection)).toThrow();
+      expect(game).toEqual(beforeClaim);
+    }
     applyClaim(game, 1, "chow", [chowLeft.id, chowRight.id]);
 
     const privateState = getPrivateState(game, 1);

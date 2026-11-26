@@ -378,15 +378,15 @@ export function applyClaim(
   const claimer = getPlayer(game, seatIndex);
   const claimedTile = game.claimWindow.discard;
   const fromSeat = game.claimWindow.fromSeat;
+  const hand = handForClaim(game, claimer);
+  const consumed = claimType === "chow"
+    ? consumeChowTiles(hand, claimedTile, tileIds)
+    : removeTilesByType(hand, claimedTile, claimType === "pong" ? 2 : 3);
+  claimer.hand = hand;
+  delete claimer.drawnTileId;
   removeLastDiscard(game, fromSeat, claimedTile.id);
-  clearClaimStaleDraw(game, claimer);
-
-  if (claimType === "pong") {
-    const consumed = removeTilesByType(claimer.hand, claimedTile, 2);
-    claimer.melds.push(createMeld("pong", [...consumed, claimedTile], claimedTile.id, fromSeat));
-  } else if (claimType === "kong") {
-    const consumed = removeTilesByType(claimer.hand, claimedTile, 3);
-    claimer.melds.push(createMeld("exposedKong", [...consumed, claimedTile], claimedTile.id, fromSeat));
+  claimer.melds.push(createMeld(claimType === "kong" ? "exposedKong" : claimType, [...consumed, claimedTile], claimedTile.id, fromSeat));
+  if (claimType === "kong") {
     drawSupplementTile(game, claimer, true);
     if (isTerminalPhase(game.phase)) {
       delete game.claimWindow;
@@ -395,9 +395,6 @@ export function applyClaim(
       touch(game);
       return;
     }
-  } else {
-    const consumed = consumeChowTiles(claimer.hand, claimedTile, tileIds);
-    claimer.melds.push(createMeld("chow", [...consumed, claimedTile], claimedTile.id, fromSeat));
   }
 
   claimer.hand = sortTiles(claimer.hand);
@@ -484,12 +481,12 @@ export function applyKong(game: CoreGame, seatIndex: number, tileIds: string[], 
   if (player.declaredTing && rawDrawnId && tileIds.includes(rawDrawnId)) {
     throw new Error("宣告聽牌後只能將新摸進的牌摸切。");
   }
-  const tiles = tileIds.map((tileId) => removeTileById(player.hand, tileId));
+  const hand = [...player.hand];
+  const tiles = tileIds.map((tileId) => removeTileById(hand, tileId));
   if (!tiles.every((tile) => sameTileType(tile, tiles[0]!))) {
-    player.hand.push(...tiles);
-    player.hand = sortTiles(player.hand);
     throw new Error("暗槓必須是四張相同牌。");
   }
+  player.hand = hand;
   player.melds.push(createMeld("concealedKong", tiles, tiles[0]!.id, seatIndex, true));
   drawSupplementTile(game, player, true);
   if (game.phase === "playing") {
@@ -1298,20 +1295,12 @@ function legalDiscardTiles(player: CorePlayer): Tile[] {
   return player.hand.filter((tile) => tile.id === rawDrawnId);
 }
 
-function clearClaimStaleDraw(game: CoreGame, player: CorePlayer): void {
+function handForClaim(game: CoreGame, player: CorePlayer): Tile[] {
   const rawDrawnId = player.drawnTileId?.replace("supplement:", "");
-  if (!rawDrawnId) {
-    return;
+  if (rawDrawnId && player.hand.length > waitingHandCount(game, player)) {
+    return player.hand.filter((tile) => tile.id !== rawDrawnId);
   }
-
-  const expectedWaitingCount = waitingHandCount(game, player);
-  if (player.hand.length > expectedWaitingCount) {
-    const staleDrawIndex = player.hand.findIndex((tile) => tile.id === rawDrawnId);
-    if (staleDrawIndex >= 0) {
-      player.hand.splice(staleDrawIndex, 1);
-    }
-  }
-  delete player.drawnTileId;
+  return [...player.hand];
 }
 
 function waitingHandCount(game: CoreGame, player: CorePlayer): number {
@@ -1331,7 +1320,6 @@ function consumeChowTiles(hand: Tile[], claimedTile: Tile, tileIds: string[]): T
   const options = possibleChows([...hand, ...consumed], claimedTile);
   const selectedKeys = consumed.map(tileKey).sort().join("|");
   if (!options.some((option) => option.map(tileKey).sort().join("|") === selectedKeys)) {
-    hand.push(...consumed);
     throw new Error("指定的吃牌組合不合法。");
   }
   return consumed;

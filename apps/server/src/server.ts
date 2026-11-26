@@ -1,5 +1,6 @@
 import cors from "@fastify/cors";
 import cookie from "@fastify/cookie";
+import proxyAddr from "@fastify/proxy-addr";
 import fastifyStatic from "@fastify/static";
 import Fastify from "fastify";
 import { existsSync } from "node:fs";
@@ -96,10 +97,12 @@ export async function createMahjongServer(options: ServerOptions = {}) {
   const limiter = new RateLimiter();
   const privateStates = new WeakMap<CoreGame, Map<number, ReturnType<typeof getPrivateState>>>();
   const activePlayers = new Map<string, string>();
+  const trustedProxies = options.trustProxy ?? process.env.TRUSTED_PROXIES?.split(",").filter(Boolean);
+  const trustProxy = trustedProxies?.length ? proxyAddr.compile(trustedProxies) : false;
   const fastify = Fastify({
     logger: options.logger === false ? false : { redact: ["req.headers.authorization", "req.headers.cookie", "res.headers.set-cookie"] },
     bodyLimit: 16_384,
-    trustProxy: options.trustProxy ?? process.env.TRUSTED_PROXIES?.split(",").filter(Boolean) ?? false
+    trustProxy
   });
   const io = new Server<ClientToServerEvents, ServerToClientEvents, InterServerEvents, SocketData>(fastify.server, {
     maxHttpBufferSize: 16_384,
@@ -107,7 +110,7 @@ export async function createMahjongServer(options: ServerOptions = {}) {
     cors: { origin: webOrigin, credentials: true },
     allowRequest(request, callback) {
       const originAllowed = request.headers.origin === undefined || request.headers.origin === webOrigin;
-      const address = request.socket.remoteAddress ?? "unknown";
+      const address = (trustProxy ? proxyAddr(request, trustProxy) : request.socket.remoteAddress) ?? "unknown";
       callback(null, !closing && originAllowed && io.engine.clientsCount < limits.maxConnections && limiter.take(`connect:${address}`, 300, 60_000, clockNow()));
     }
   });

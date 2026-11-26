@@ -12,7 +12,9 @@ export function createRoomBroadcaster(context: {
 }) {
   function sendPrivate(room: Room, socket: GameSocket): void {
     if (!room.game || socket.data.role !== "player") return;
-    const state = context.privateState(room.game, context.seatIndex(socket));
+    const seatIndex = context.seatIndex(socket);
+    if (room.game.players[seatIndex]?.playerId !== socket.data.playerId) return;
+    const state = context.privateState(room.game, seatIndex);
     socket.emit("game.privateState", state);
     socket.emit("game.actionRequired", state.legalActions);
   }
